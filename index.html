@@ -1,0 +1,2919 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FNW 3D Audio — Conversor Binaural 3D</title>
+<!-- GTM: GTM-XXXXXXX -->
+<!-- Meta Pixel: XXXXXXXXXXXXXXXX -->
+<!-- GA4: G-XXXXXXXXXX -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #06081a;
+    --card:     #0d1130;
+    --elevated: #121840;
+    --purple:   #7C3AED;
+    --purple2:  #9F6FF5;
+    --border:   rgba(120,100,255,.15);
+    --text:     #e8eaf5;
+    --muted:    #6b7299;
+    --glow:     rgba(124,58,237,.35);
+    --glow2:    rgba(159,111,245,.2);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background:var(--bg);color:var(--text);
+    min-height:100vh;overflow-x:hidden;position:relative;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;z-index:0;
+    background:
+      radial-gradient(ellipse 70% 60% at 15% 20%,rgba(124,58,237,.18) 0%,transparent 60%),
+      radial-gradient(ellipse 50% 50% at 85% 75%,rgba(159,111,245,.12) 0%,transparent 55%);
+    pointer-events:none;
+  }
+  body::after{
+    content:'';position:fixed;inset:0;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size:200px 200px;opacity:.6;pointer-events:none;
+  }
+  .wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 20px 80px}
+
+  /* HEADER */
+  header{display:flex;align-items:center;justify-content:space-between;padding:28px 0 0}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:36px;height:36px}
+  .logo-icon svg{width:100%;height:100%}
+  .logo-name{
+    font-size:1.1rem;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(135deg,var(--text) 30%,var(--purple2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .logo-tag{
+    font-size:.65rem;font-weight:500;color:var(--muted);
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:3px 8px;border:1px solid var(--border);border-radius:20px;
+  }
+
+  /* SCREENS */
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* ── SCREEN 1 UPLOAD ── */
+  #s-upload{padding-top:60px;text-align:center}
+  .headline{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:800;line-height:1.15;letter-spacing:-.03em;margin-bottom:14px}
+  .headline span{background:linear-gradient(135deg,var(--purple2),#c084fc,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:.95rem;color:var(--muted);font-weight:400;margin-bottom:48px;line-height:1.6}
+  .drop-zone{
+    border:2px dashed var(--border);border-radius:20px;padding:52px 32px;
+    background:var(--card);cursor:pointer;
+    transition:border-color .25s,background .25s,box-shadow .25s;
+    position:relative;overflow:hidden;
+  }
+  .drop-zone:hover,.drop-zone.drag-over{
+    border-color:var(--purple);background:var(--elevated);
+    box-shadow:0 0 60px var(--glow),inset 0 0 30px rgba(124,58,237,.05);
+  }
+  .drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .drop-icon{
+    width:56px;height:56px;margin:0 auto 20px;
+    background:linear-gradient(135deg,var(--purple),var(--purple2));
+    border-radius:16px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 32px var(--glow);
+  }
+  .drop-icon svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2}
+  .drop-title{font-size:1rem;font-weight:700;margin-bottom:6px}
+  .drop-hint{font-size:.8rem;color:var(--muted)}
+  .drop-formats{display:flex;gap:8px;justify-content:center;margin-top:20px}
+  .fmt-tag{font-size:.7rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted)}
+  .btn-convert{
+    margin-top:28px;width:100%;padding:18px;border:none;border-radius:14px;
+    background:linear-gradient(135deg,var(--purple),#5B21B6);color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.02em;
+    cursor:pointer;transition:opacity .2s,box-shadow .2s,transform .15s;
+    box-shadow:0 8px 32px var(--glow);display:none;
+  }
+  .btn-convert:hover{opacity:.9;box-shadow:0 12px 48px var(--glow);transform:translateY(-1px)}
+
+  /* ── SCREEN 2 LOADING ── */
+  #s-loading{padding-top:100px;text-align:center}
+  .load-ring{width:100px;height:100px;margin:0 auto 40px;position:relative}
+  .load-ring svg{width:100%;height:100%;animation:spin 1.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-inner{
+    position:absolute;inset:16px;
+    background:linear-gradient(135deg,var(--purple),var(--purple2));
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 40px var(--glow);
+    animation:pulse-glow 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes pulse-glow{
+    from{box-shadow:0 0 20px var(--glow)}
+    to{box-shadow:0 0 50px var(--glow),0 0 80px var(--glow2)}
+  }
+  .load-inner svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2}
+  .load-title{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+  .load-step{font-size:.85rem;color:var(--purple2);font-weight:500;min-height:1.4em}
+  .load-bar-wrap{margin:28px auto 0;max-width:320px;height:4px;background:var(--elevated);border-radius:4px;overflow:hidden}
+  .load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--purple),var(--purple2));border-radius:4px;transition:width .4s ease;box-shadow:0 0 12px var(--glow)}
+
+  /* ── SCREEN 3 PLAYER ── */
+  #s-player{padding-top:36px}
+  .track-info{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+  .track-thumb{
+    width:52px;height:52px;border-radius:12px;
+    background:linear-gradient(135deg,var(--purple),#1e0a3c);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    box-shadow:0 4px 20px var(--glow);
+  }
+  .track-thumb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8}
+  .track-name{font-size:.9rem;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .track-meta{font-size:.75rem;color:var(--muted)}
+
+  /* Normalisation badge */
+  .norm-badge{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:.68rem;font-weight:700;letter-spacing:.04em;
+    padding:3px 9px;border-radius:20px;
+    background:rgba(124,58,237,.15);
+    border:1px solid rgba(124,58,237,.3);
+    color:var(--purple2);
+    opacity:0;transition:opacity .4s;
+  }
+  .norm-badge.visible{opacity:1}
+  .norm-badge svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.5}
+
+  /* Visualizer */
+  #vizCanvas{width:100%;height:100px;border-radius:14px;background:var(--card);display:block;margin-bottom:20px;border:1px solid var(--border)}
+
+  /* A/B Toggle */
+  .ab-wrap{display:flex;gap:0;background:var(--card);border-radius:14px;padding:5px;margin-bottom:20px;border:1px solid var(--border);position:relative}
+  .ab-slider{
+    position:absolute;top:5px;left:5px;
+    width:calc(50% - 5px);height:calc(100% - 10px);
+    background:linear-gradient(135deg,var(--purple),#5B21B6);
+    border-radius:10px;transition:transform .35s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 4px 24px var(--glow);z-index:0;
+  }
+  .ab-slider.right{transform:translateX(100%)}
+  .ab-btn{
+    flex:1;padding:14px 10px;background:transparent;border:none;
+    color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.85rem;font-weight:700;letter-spacing:.04em;cursor:pointer;
+    border-radius:10px;position:relative;z-index:1;transition:color .25s;text-transform:uppercase;
+  }
+  .ab-btn.active{color:#fff}
+  .ab-badge{display:inline-block;margin-left:6px;font-size:.65rem;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.15);vertical-align:middle}
+
+  .headphone-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .headphone-hint svg{width:14px;height:14px;fill:none;stroke:var(--purple2);stroke-width:2}
+
+  /* Presets */
+  .section-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px}
+  .preset-btn{
+    padding:10px 4px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;color:var(--muted);
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;font-weight:600;
+    cursor:pointer;transition:border-color .2s,color .2s,background .2s,box-shadow .2s;text-align:center;
+  }
+  .preset-btn:hover{border-color:var(--purple);color:var(--text);background:var(--elevated)}
+  .preset-btn.active{border-color:var(--purple);background:rgba(124,58,237,.15);color:var(--purple2);box-shadow:0 0 16px rgba(124,58,237,.2)}
+  .preset-emoji{display:block;font-size:1.2rem;margin-bottom:4px}
+
+  /* Controls card */
+  .controls-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+  .seek-wrap{margin-bottom:16px}
+  .seek-times{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:6px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--elevated);border-radius:4px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--purple);box-shadow:0 0 8px var(--glow);cursor:pointer}
+  input[type=range].thin{height:3px}
+  .ctrl-row{display:flex;align-items:center;gap:16px;justify-content:center}
+  .ctrl-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;padding:8px;border-radius:10px;transition:color .2s,background .2s;display:flex;align-items:center}
+  .ctrl-btn:hover{color:var(--text);background:var(--elevated)}
+  .ctrl-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+  .ctrl-btn.play-btn{
+    width:52px;height:52px;border-radius:50%;
+    background:linear-gradient(135deg,var(--purple),#5B21B6);color:#fff;
+    box-shadow:0 4px 20px var(--glow);justify-content:center;
+  }
+  .ctrl-btn.play-btn:hover{opacity:.9;transform:scale(1.05)}
+  .vol-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .vol-row svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2;flex-shrink:0}
+  .vol-row input{flex:1}
+
+  /* ══════════════════════════════
+     MOVIMENTAÇÃO 3D CARD
+  ══════════════════════════════ */
+  .move-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:20px;margin-bottom:16px;
+  }
+  .move-card-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .move-card-title{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+  /* Mode tabs */
+  .move-tabs{display:flex;gap:6px;background:var(--elevated);border-radius:10px;padding:4px}
+  .move-tab{
+    flex:1;padding:6px 10px;border:none;border-radius:7px;
+    background:transparent;color:var(--muted);
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:.72rem;font-weight:700;
+    cursor:pointer;transition:background .2s,color .2s;white-space:nowrap;
+  }
+  .move-tab.active{background:var(--purple);color:#fff;box-shadow:0 2px 12px var(--glow)}
+
+  /* Tab panels */
+  .move-panel{display:none}
+  .move-panel.active{display:block}
+
+  /* Sliders panel */
+  .slider-group{margin-bottom:14px}
+  .slider-group:last-child{margin-bottom:0}
+  .slider-row{display:flex;align-items:center;gap:10px}
+  .slider-lbl{font-size:.72rem;font-weight:600;color:var(--muted);width:68px;flex-shrink:0;letter-spacing:.03em}
+  .slider-val{font-size:.72rem;font-weight:700;color:var(--purple2);width:38px;text-align:right;flex-shrink:0}
+  .slider-row input{flex:1}
+
+  /* Joystick panel */
+  .joystick-wrap{display:flex;gap:16px;align-items:flex-start}
+  .joystick-area{flex:1}
+  .joystick-label{font-size:.7rem;color:var(--muted);text-align:center;margin-bottom:6px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  #joystickCanvas{
+    width:100%;aspect-ratio:1;border-radius:12px;
+    background:var(--elevated);border:1px solid var(--border);
+    cursor:crosshair;display:block;touch-action:none;
+  }
+  .joystick-dist{flex:0 0 64px}
+  .dist-track{
+    height:140px;width:28px;margin:0 auto;
+    background:var(--elevated);border-radius:14px;
+    border:1px solid var(--border);
+    position:relative;cursor:pointer;
+  }
+  .dist-thumb{
+    position:absolute;left:50%;transform:translate(-50%,50%);
+    bottom:50%;
+    width:20px;height:20px;border-radius:50%;
+    background:linear-gradient(135deg,var(--purple),var(--purple2));
+    box-shadow:0 0 10px var(--glow);
+    transition:bottom .05s;
+  }
+  .dist-val{font-size:.68rem;color:var(--purple2);font-weight:700;text-align:center;margin-top:6px}
+
+  /* Orbit panel */
+  .orbit-wrap{display:flex;flex-direction:column;gap:14px}
+  .orbit-row{display:flex;align-items:center;gap:12px}
+  .orbit-lbl{font-size:.72rem;font-weight:600;color:var(--muted);width:72px;flex-shrink:0}
+  .orbit-val{font-size:.72rem;font-weight:700;color:var(--purple2);width:38px;text-align:right;flex-shrink:0}
+  .orbit-row input{flex:1}
+  .orbit-toggle{
+    display:flex;align-items:center;gap:10px;
+    background:var(--elevated);border-radius:10px;padding:12px 14px;
+    margin-top:4px;cursor:pointer;
+  }
+  .toggle-switch{
+    width:36px;height:20px;border-radius:10px;background:var(--elevated);
+    border:1px solid var(--border);position:relative;
+    transition:background .25s;flex-shrink:0;
+  }
+  .toggle-switch.on{background:var(--purple);border-color:var(--purple)}
+  .toggle-knob{
+    position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .toggle-switch.on .toggle-knob{transform:translateX(16px)}
+  .toggle-label{font-size:.8rem;font-weight:600;color:var(--text)}
+  .toggle-sub{font-size:.72rem;color:var(--muted);margin-left:auto}
+
+  /* Pos indicator */
+  .pos-indicator{
+    display:flex;gap:8px;margin-top:14px;padding-top:14px;
+    border-top:1px solid var(--border);
+  }
+  .pos-chip{
+    flex:1;background:var(--elevated);border-radius:8px;padding:8px 6px;
+    text-align:center;
+  }
+  .pos-chip-lbl{font-size:.62rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:2px}
+  .pos-chip-val{font-size:.82rem;font-weight:800;color:var(--purple2)}
+
+  /* Action buttons */
+  .btn-share,.btn-cta{
+    width:100%;padding:16px;border:none;border-radius:14px;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:700;
+    cursor:pointer;transition:all .2s;
+    display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;
+  }
+  .btn-share{background:var(--elevated);border:1px solid var(--border);color:var(--text)}
+  .btn-share:hover{border-color:var(--purple2);background:rgba(124,58,237,.08)}
+  .btn-share.recording{border-color:#f87171;background:rgba(248,113,113,.1);color:#f87171;animation:recPulse 1.2s ease-in-out infinite}
+  .btn-share.recording svg circle{fill:#f87171}
+  @keyframes recPulse{0%,100%{box-shadow:0 0 0 rgba(248,113,113,.4)}50%{box-shadow:0 0 16px rgba(248,113,113,.4)}}
+  .btn-share svg{width:18px;height:18px;fill:none;stroke:var(--purple2);stroke-width:2}
+  .btn-cta{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;box-shadow:0 8px 32px var(--glow);letter-spacing:.02em}
+  .btn-cta:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 12px 40px var(--glow)}
+  .btn-cta svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
+  .share-toast{text-align:center;font-size:.78rem;color:var(--purple2);height:1.4em;margin-bottom:10px;opacity:0;transition:opacity .3s}
+  .share-toast.visible{opacity:1}
+
+  /* ── SCREEN 4 CTA ── */
+  #s-cta{padding-top:40px}
+  .cta-header{text-align:center;margin-bottom:32px}
+  .cta-score-wrap{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:10px}
+  .cta-score{font-size:4rem;font-weight:800;letter-spacing:-.04em;background:linear-gradient(135deg,var(--purple2),#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .cta-score-label{font-size:.75rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-left:10px}
+  .cta-tagline{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+  .cta-sub{font-size:.85rem;color:var(--muted)}
+  .form-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:20px}
+  .form-title{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+  .field input,.field select{
+    width:100%;padding:13px 14px;background:var(--elevated);
+    border:1px solid var(--border);border-radius:10px;color:var(--text);
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;-webkit-appearance:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+  .field input::placeholder{color:var(--muted)}
+  .field select option{background:var(--card)}
+  .btn-whatsapp{
+    width:100%;padding:16px;border:none;border-radius:14px;
+    background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 8px 24px rgba(22,163,74,.3);transition:opacity .2s,transform .15s;margin-bottom:14px;
+  }
+  .btn-whatsapp:hover{opacity:.9;transform:translateY(-1px)}
+  .btn-whatsapp svg{width:20px;height:20px}
+  .btn-back{
+    width:100%;padding:13px;background:transparent;border:1px solid var(--border);
+    border-radius:14px;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.85rem;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s;
+  }
+  .btn-back:hover{color:var(--text);border-color:var(--purple2)}
+
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--elevated);border-radius:3px}
+  @media(max-width:400px){.presets{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9F6FF5"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs>
+          <circle cx="18" cy="18" r="17" stroke="url(#lg)" stroke-width="2" fill="none"/>
+          <ellipse cx="18" cy="18" rx="7" ry="14" stroke="url(#lg)" stroke-width="1.5" fill="none"/>
+          <line x1="2" y1="18" x2="34" y2="18" stroke="url(#lg)" stroke-width="1.5"/>
+          <circle cx="18" cy="18" r="3" fill="url(#lg)"/>
+        </svg>
+      </div>
+      <span class="logo-name">FNW 3D Audio</span>
+    </div>
+    <span class="logo-tag">Binaural 3D · <span id="appVersion">v0.0</span></span>
+  </header>
+
+  <!-- ══ SCREEN 1 — UPLOAD ══ -->
+  <div id="s-upload" class="screen active">
+    <p class="headline">Sua track em <span>3D Binaural.</span><br/>Ouça a diferença agora.</p>
+    <p class="sub">Upload de qualquer faixa estéreo.<br/>Convertemos automaticamente — sem retrabalho.</p>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".mp3,.wav,.flac,audio/*"/>
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <p class="drop-title">Arraste a track aqui ou clique para selecionar</p>
+      <p class="drop-hint">Formatos aceitos: MP3, WAV, FLAC</p>
+      <div class="drop-formats">
+        <span class="fmt-tag">MP3</span><span class="fmt-tag">WAV</span><span class="fmt-tag">FLAC</span>
+      </div>
+    </div>
+    <button class="btn-convert" id="btnConvert">🎧 Converter para 3D Binaural</button>
+
+    <div style="text-align:center;margin:20px 0;color:var(--muted);font-size:.8rem;">— ou —</div>
+    <button class="btn-share" id="btnLiveCapture" onclick="startLiveCapture()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="var(--purple2)"/></svg>
+      Capturar áudio ao vivo de outra aba
+    </button>
+    <p style="font-size:.68rem;color:var(--muted);text-align:center;margin-top:8px;line-height:1.4;">Toca a música numa aba (YouTube, Spotify Web...), clique aqui, escolha a aba e marque "Compartilhar áudio da guia". A aba original é silenciada automaticamente (Chrome/Edge) — se ainda ouvir duplicado, clique com o botão direito na aba de origem e escolha "Silenciar guia".</p>
+  </div>
+
+  <!-- ══ SCREEN 2 — LOADING ══ -->
+  <div id="s-loading" class="screen">
+    <div class="load-ring">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" stroke="rgba(120,100,255,.15)" stroke-width="8" fill="none"/>
+        <circle cx="50" cy="50" r="44" stroke="url(#ringGrad)" stroke-width="8" fill="none" stroke-dasharray="276" stroke-dashoffset="80" stroke-linecap="round"/>
+        <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#9F6FF5"/></linearGradient></defs>
+      </svg>
+      <div class="load-inner">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+    </div>
+    <p class="load-title">Convertendo para 3D...</p>
+    <p class="load-step" id="loadStep">Analisando frequências...</p>
+    <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+  </div>
+
+  <!-- ══ SCREEN 3 — PLAYER ══ -->
+  <div id="s-player" class="screen">
+
+    <div class="track-info">
+      <div class="track-thumb">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <p class="track-name" id="trackName">—</p>
+        <p class="track-meta">Estéreo → 3D Binaural · FNW 3D Audio</p>
+      </div>
+      <span class="norm-badge" id="normBadge">
+        <svg viewBox="0 0 12 12"><polyline points="1,9 4,4 7,7 10,2"/></svg>
+        Normalizado
+      </span>
+      <span class="norm-badge" id="liveBadge" style="background:rgba(220,38,38,.15);border-color:rgba(220,38,38,.35);color:#f87171;">
+        <svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>
+        AO VIVO
+      </span>
+    </div>
+
+    <canvas id="vizCanvas"></canvas>
+
+    <!-- A/B Toggle -->
+    <div class="ab-wrap" id="abWrap">
+      <div class="ab-slider" id="abSlider"></div>
+      <button class="ab-btn active" id="btnStereo" onclick="setMode('stereo')">🔊 Estéreo <span class="ab-badge">A</span></button>
+      <button class="ab-btn" id="btn3d" onclick="setMode('3d')">🎧 3D Binaural <span class="ab-badge">B</span></button>
+    </div>
+
+    <p class="headphone-hint">
+      <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      Use fone de ouvido para a experiência completa
+    </p>
+
+    <!-- Presets -->
+    <p class="section-label">Preset de espacialização</p>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="clube" onclick="setPreset(this,'clube')"><span class="preset-emoji">🎛</span>Clube</button>
+      <button class="preset-btn" data-preset="festival" onclick="setPreset(this,'festival')"><span class="preset-emoji">🎪</span>Festival</button>
+      <button class="preset-btn" data-preset="studio" onclick="setPreset(this,'studio')"><span class="preset-emoji">🎚</span>Studio</button>
+      <button class="preset-btn" data-preset="headphone" onclick="setPreset(this,'headphone')"><span class="preset-emoji">🎵</span>Headphone</button>
+    </div>
+
+    <!-- Botão de parar captura ao vivo (só aparece em modo ao vivo) -->
+    <button class="btn-share" id="btnStopLive" onclick="stopLiveCapture()" style="display:none;background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.3);color:#f87171;">
+      <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
+      Parar Captura ao Vivo
+    </button>
+
+    <!-- Controls -->
+    <div class="controls-card">
+      <div class="seek-wrap" id="seekWrap">
+        <div class="seek-times"><span id="timeCur">0:00</span><span id="timeTot">0:00</span></div>
+        <input type="range" id="seekBar" min="0" max="100" value="0"/>
+      </div>
+      <div class="ctrl-row" id="ctrlRow">
+        <button class="ctrl-btn" onclick="skip(-10)" title="−10s">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.22"/></svg>
+        </button>
+        <button class="ctrl-btn play-btn" id="playBtn" onclick="togglePlay()">
+          <svg id="playIcon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="skip(10)" title="+10s">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.49-3.22"/></svg>
+        </button>
+      </div>
+      <div class="vol-row">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <input type="range" class="thin" id="volBar" min="0" max="1" step="0.01" value="0.8"/>
+      </div>
+      <div class="slider-group" style="margin-top:14px;">
+        <div class="slider-row">
+          <span class="slider-lbl">Largura</span>
+          <input type="range" id="widthBar" min="0" max="200" value="100" oninput="onWidthChange()"/>
+          <span class="slider-val" id="widthVal">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MOVIMENTAÇÃO 3D ══ -->
+    <div class="move-card" id="moveCard">
+      <div class="move-card-header">
+        <span class="move-card-title">Movimentação 3D</span>
+        <div class="move-tabs">
+          <button class="move-tab active" data-tab="sliders" onclick="setMoveTab('sliders',this)">Sliders</button>
+          <button class="move-tab" data-tab="joystick" onclick="setMoveTab('joystick',this)">Joystick</button>
+          <button class="move-tab" data-tab="orbit" onclick="setMoveTab('orbit',this)">Órbita</button>
+        </div>
+      </div>
+
+      <!-- SLIDERS PANEL -->
+      <div class="move-panel active" id="panel-sliders">
+        <div class="slider-group">
+          <div class="slider-row">
+            <span class="slider-lbl">Azimute</span>
+            <input type="range" id="slAzimute" min="-180" max="180" value="0" oninput="onSlider()"/>
+            <span class="slider-val" id="valAzimute">0°</span>
+          </div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-row">
+            <span class="slider-lbl">Elevação</span>
+            <input type="range" id="slElevacao" min="-90" max="90" value="0" oninput="onSlider()"/>
+            <span class="slider-val" id="valElevacao">0°</span>
+          </div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-row">
+            <span class="slider-lbl">Distância</span>
+            <input type="range" id="slDistancia" min="0.5" max="20" step="0.1" value="3" oninput="onSlider()"/>
+            <span class="slider-val" id="valDistancia">3.0m</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOYSTICK PANEL -->
+      <div class="move-panel" id="panel-joystick">
+        <div class="joystick-wrap">
+          <div class="joystick-area">
+            <p class="joystick-label">Azimute · Elevação</p>
+            <canvas id="joystickCanvas" width="240" height="240"></canvas>
+          </div>
+          <div class="joystick-dist">
+            <p class="joystick-label">Dist.</p>
+            <div class="dist-track" id="distTrack">
+              <div class="dist-thumb" id="distThumb"></div>
+            </div>
+            <p class="dist-val" id="distVal">3.0m</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORBIT PANEL -->
+      <div class="move-panel" id="panel-orbit">
+        <div class="orbit-wrap">
+          <div class="orbit-row">
+            <span class="orbit-lbl">Vel. Órbita</span>
+            <input type="range" id="orbitSpeed" min="0.1" max="3" step="0.1" value="1" oninput="document.getElementById('orbitSpeedVal').textContent=parseFloat(this.value).toFixed(1)+'×'"/>
+            <span class="orbit-val" id="orbitSpeedVal">1.0×</span>
+          </div>
+          <div class="orbit-row">
+            <span class="orbit-lbl">Elevação</span>
+            <input type="range" id="orbitElev" min="-60" max="60" value="0" oninput="document.getElementById('orbitElevVal').textContent=this.value+'°'"/>
+            <span class="orbit-val" id="orbitElevVal">0°</span>
+          </div>
+          <div class="orbit-row">
+            <span class="orbit-lbl">Distância</span>
+            <input type="range" id="orbitDist" min="1" max="20" step="0.5" value="5" oninput="document.getElementById('orbitDistVal').textContent=parseFloat(this.value).toFixed(1)+'m'"/>
+            <span class="orbit-val" id="orbitDistVal">5.0m</span>
+          </div>
+          <div class="orbit-toggle" onclick="toggleOrbit()">
+            <div class="toggle-switch" id="orbitSwitch"><div class="toggle-knob"></div></div>
+            <span class="toggle-label">Órbita automática</span>
+            <span class="toggle-sub" id="orbitStatus">Desligada</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Posição atual -->
+      <div class="pos-indicator">
+        <div class="pos-chip"><span class="pos-chip-lbl">Azimute</span><span class="pos-chip-val" id="chipAz">0°</span></div>
+        <div class="pos-chip"><span class="pos-chip-lbl">Elevação</span><span class="pos-chip-val" id="chipEl">0°</span></div>
+        <div class="pos-chip"><span class="pos-chip-lbl">Distância</span><span class="pos-chip-val" id="chipDist">3.0m</span></div>
+      </div>
+
+      <!-- Saída de Áudio -->
+      <div style="margin-top:14px;">
+        <p class="section-label" style="margin-bottom:8px;">Saída de áudio</p>
+        <div class="move-tabs">
+          <button class="move-tab active" id="btnOutFone" onclick="setOutputMode('fone')">🎧 Fone de Ouvido</button>
+          <button class="move-tab" id="btnOutCaixas" onclick="setOutputMode('caixas')">🔊 Caixas de Som</button>
+        </div>
+        <p style="font-size:.68rem;color:var(--muted);margin-top:8px;line-height:1.4;" id="outputHint">HRTF binaural ativo — ideal para fone de ouvido.</p>
+        <p style="font-size:.68rem;color:var(--purple2);font-weight:700;margin-top:4px;min-height:1.2em;" id="phaseStatus"></p>
+      </div>
+
+      <!-- Teste ITU-R BS.775 -->
+      <div style="margin-top:14px;">
+        <p class="section-label" style="margin-bottom:8px;">Calibração ITU-R BS.775</p>
+        <button class="btn-share" id="btnItuTest" onclick="toggleItuTest()" style="margin-bottom:6px;">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="none" stroke="var(--purple2)" stroke-width="2"/></svg>
+          Iniciar teste (pink noise)
+        </button>
+        <p style="font-size:.68rem;color:var(--purple2);font-weight:700;min-height:1.2em;" id="ituStatus"></p>
+        <p style="font-size:.68rem;color:var(--muted);line-height:1.4;">Percorre C 0° · L −30° · R 30° · LS −110° · RS 110° · LS+RS combinado, com pink noise, usando o motor de espacialização atual (Fone/Caixas). Em Caixas, cada posição usa pan direto para identificação inequívoca.</p>
+      </div>
+
+      <!-- Salvar / Carregar Configurações -->
+      <div style="margin-top:14px;">
+        <p class="section-label" style="margin-bottom:8px;">Configurações</p>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-share" style="flex:1;margin-bottom:0;" onclick="saveSettings()">
+            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Salvar
+          </button>
+          <button class="btn-share" style="flex:1;margin-bottom:0;" onclick="loadSettings()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Carregar
+          </button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn-share" style="flex:1;margin-bottom:0;" onclick="exportSettings()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar .json
+          </button>
+          <button class="btn-share" style="flex:1;margin-bottom:0;" onclick="document.getElementById('importFile').click()">
+            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Importar .json
+          </button>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importSettings(this.files[0])"/>
+        </div>
+        <p style="font-size:.68rem;color:var(--purple2);font-weight:700;min-height:1.2em;margin-top:6px;" id="settingsStatus"></p>
+      </div>
+
+      <!-- Automação agora vive no drawer lateral (mais espaço + radar/elevação/3D lá dentro) -->
+      <button class="btn-share" style="margin-top:14px;" onclick="toggleDrawer(true)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+        Automação de Movimento
+      </button>
+    </div>
+
+    <p style="font-size:.72rem;color:#f87171;font-weight:700;text-align:center;min-height:1.2em;margin-bottom:6px;" id="recordStatus"></p>
+    <button class="btn-share" id="btnRecord" onclick="toggleRecording()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="var(--purple2)"/></svg>
+      Gravar Áudio Processado
+    </button>
+
+    <div class="share-toast" id="shareToast">✓ Link 3D copiado!</div>
+    <button class="btn-share" onclick="shareLink()">
+      <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      Compartilhar Link 3D
+    </button>
+    <button class="btn-cta" onclick="goCta()">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l.9-.9a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 17z"/></svg>
+      Quero Distribuir no FNW 3D Audio
+    </button>
+
+  </div><!-- /s-player -->
+
+  <!-- ══ SCREEN 4 — CTA ══ -->
+  <div id="s-cta" class="screen">
+    <div class="cta-header">
+      <div class="cta-score-wrap">
+        <span class="cta-score" id="ctaScore">92</span>
+        <span class="cta-score-label">Potencial<br/>FNW 3D Audio</span>
+      </div>
+      <p class="cta-tagline">Sua track tem tudo para dominar o 3D.</p>
+      <p class="cta-sub">Entre para a rede FNW e distribua com espacialização binaural.</p>
+    </div>
+    <div class="form-card">
+      <p class="form-title">Fale com o time FNW</p>
+      <div class="field"><label>Nome artístico</label><input type="text" id="fNome" placeholder="Como te chamam no palco?"/></div>
+      <div class="field"><label>WhatsApp</label><input type="tel" id="fWpp" placeholder="+55 (11) 9 9999-0000"/></div>
+      <div class="field"><label>E-mail</label><input type="email" id="fEmail" placeholder="seu@email.com"/></div>
+      <div class="field">
+        <label>Estilo musical</label>
+        <select id="fEstilo">
+          <option value="">Selecione...</option>
+          <option>Techno</option><option>House</option><option>Drum & Bass</option>
+          <option>Trance</option><option>Eletrônico Brasileiro</option><option>Bass Music</option><option>Outro</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-whatsapp" onclick="openWhatsapp()">
+      <svg viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+      Falar com o Time pelo WhatsApp
+    </button>
+    <button class="btn-back" onclick="goScreen('s-player')">← Voltar para o Player</button>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ══ DRAWER — Automação & Visualização de Movimento ══ -->
+<div id="drawerOverlay" onclick="toggleDrawer(false)" style="display:none;position:fixed;inset:0;background:rgba(6,8,26,.65);z-index:90;"></div>
+<div id="automationDrawer" style="position:fixed;top:0;right:0;width:min(400px,92vw);height:100vh;background:var(--bg);z-index:95;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:20px;border-left:1px solid var(--border);box-shadow:-12px 0 48px rgba(0,0,0,.45);">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <span class="move-card-title">Movimento &amp; Automação</span>
+    <button class="ctrl-btn" onclick="toggleDrawer(false)" style="padding:6px;">
+      <svg viewBox="0 0 24 24" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Radar (topo) + Elevação (perfil), lado a lado -->
+  <div style="display:flex;gap:10px;margin-bottom:6px;">
+    <div style="flex:1;text-align:center;min-width:0;">
+      <canvas id="radarCanvas" tabindex="0" style="width:100%;aspect-ratio:1;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:crosshair;touch-action:none;outline:none;"></canvas>
+      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;">Radar (topo) — az + dist</p>
+    </div>
+    <div style="flex:1;text-align:center;min-width:0;">
+      <canvas id="elevCanvas" tabindex="0" style="width:100%;aspect-ratio:1;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:crosshair;touch-action:none;outline:none;"></canvas>
+      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;">Perfil — elev. + dist</p>
+    </div>
+  </div>
+  <p style="font-size:.6rem;color:var(--muted);margin-bottom:14px;">Arraste em qualquer um dos dois · ↑↓ do teclado = elevação</p>
+
+  <!-- Visualização 3D -->
+  <div style="margin-bottom:16px;text-align:center;">
+    <canvas id="canvas3D" style="width:100%;aspect-ratio:1.5;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:grab;touch-action:none;"></canvas>
+    <p style="font-size:.6rem;color:var(--muted);margin-top:4px;">Visualização 3D — arraste pra girar a câmera (não move a fonte)</p>
+  </div>
+
+  <!-- Presets de Movimento (SFX) -->
+  <div>
+    <p class="section-label" style="margin-bottom:8px;">Presets de Movimento</p>
+    <div class="presets" style="grid-template-columns:repeat(3,1fr);">
+      <button class="preset-btn" data-move-preset="passaro" onclick="loadMovementPreset('passaro')"><span class="preset-emoji">🐦</span>Pássaro</button>
+      <button class="preset-btn" data-move-preset="vento" onclick="loadMovementPreset('vento')"><span class="preset-emoji">💨</span>Vento</button>
+      <button class="preset-btn" data-move-preset="animal" onclick="loadMovementPreset('animal')"><span class="preset-emoji">🦌</span>Animal</button>
+      <button class="preset-btn" data-move-preset="passos" onclick="loadMovementPreset('passos')"><span class="preset-emoji">👣</span>Passos</button>
+      <button class="preset-btn" data-move-preset="woosh" onclick="loadMovementPreset('woosh')"><span class="preset-emoji">🌀</span>Woosh</button>
+      <button class="preset-btn" data-move-preset="trovao" onclick="loadMovementPreset('trovao')"><span class="preset-emoji">⛈️</span>Trovão</button>
+    </div>
+    <div class="slider-group" style="margin-top:10px;">
+      <div class="slider-row">
+        <span class="slider-lbl">Duração</span>
+        <input type="range" id="moveDurationBar" min="1" max="30" step="0.5" value="6" oninput="onMoveDurationChange()"/>
+        <span class="slider-val" id="moveDurationVal">6.0s</span>
+      </div>
+    </div>
+
+    <p class="section-label" style="margin:14px 0 8px;">Transformações</p>
+    <div class="presets" style="grid-template-columns:repeat(3,1fr);">
+      <button class="preset-btn" id="btnRevDir" onclick="applyMovementTransform('reverseDirection')"><span class="preset-emoji">↔️</span>Direção</button>
+      <button class="preset-btn" id="btnMirrorSide" onclick="applyMovementTransform('mirrorSide')"><span class="preset-emoji">⇋</span>Lado</button>
+      <button class="preset-btn" id="btnInvertCone" onclick="applyMovementTransform('invertCone')"><span class="preset-emoji">🔀</span>Cone (dist.)</button>
+    </div>
+    <div class="slider-group" style="margin-top:12px;">
+      <div class="slider-row">
+        <span class="slider-lbl">Velocidade</span>
+        <input type="range" id="moveSpeedBar" min="25" max="400" value="100" oninput="onMoveSpeedChange()"/>
+        <span class="slider-val" id="moveSpeedVal">100%</span>
+      </div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-row">
+        <span class="slider-lbl">Distância</span>
+        <input type="range" id="moveDistScaleBar" min="25" max="400" value="100" oninput="onMoveDistScaleChange()"/>
+        <span class="slider-val" id="moveDistScaleVal">100%</span>
+      </div>
+    </div>
+    <p style="font-size:.68rem;color:var(--muted);line-height:1.4;margin-top:6px;">Escolha um preset (ou grave/importe um movimento abaixo), aplique as transformações, depois use "Reproduzir".</p>
+  </div>
+
+  <!-- Gravação de Automação de Movimento -->
+  <div style="margin-top:14px;">
+    <p class="section-label" style="margin-bottom:8px;">Automação de Movimento</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-share" style="flex:1;margin-bottom:0;" id="btnRecordAutomation" onclick="toggleAutomationRecording()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="var(--purple2)"/></svg>
+        Gravar Movimento
+      </button>
+      <button class="btn-share" style="flex:1;margin-bottom:0;" id="btnPlayAutomation" onclick="togglePlayAutomation()" disabled>
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="var(--purple2)" stroke="none"/></svg>
+        Reproduzir
+      </button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn-share" style="flex:1;margin-bottom:0;" onclick="document.getElementById('importAutomation').click()">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Importar Curva .json
+      </button>
+      <input type="file" id="importAutomation" accept="application/json,.json" style="display:none" onchange="importAutomation(this.files[0])"/>
+    </div>
+    <p style="font-size:.68rem;color:var(--purple2);font-weight:700;min-height:1.2em;margin-top:6px;" id="automationStatus"></p>
+    <p style="font-size:.68rem;color:var(--muted);line-height:1.4;">Grava azimute/elevação/distância ao longo do tempo (de sliders, joystick, radar, elevação ou órbita), exporta como .json e pode reproduzir a mesma curva depois — inclusive em outro áudio.</p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  VERSION — bump on every change so we can confirm
+//  which build is loaded in the browser.
+// ═══════════════════════════════════════════════
+const APP_VERSION = 'v1.27.1';
+document.getElementById('appVersion').textContent = APP_VERSION;
+console.log('[FNW 3D Audio]', APP_VERSION);
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let audioCtx, sourceNode, gainNode, normGainNode, pannerNode, panNode, analyserNode, audioBuffer;
+let widthSplitter, widthLL, widthRL, widthLR, widthRR, widthMerger;
+let distanceFilterNode; // lowpass — simulates air absorption at distance ('caixas' mode only)
+let stereoWidth = 1; // 0 = mono, 1 = normal stereo, 2 = extra wide
+let isPlaying = false, is3D = false, currentPreset = 'clube';
+let seekInterval, animFrame;
+let trackFileName = '';
+
+// 3D position state
+let pos = { az: 0, el: 0, dist: 3.0 };
+
+// Orbit state
+let orbitActive = false, orbitAngle = 0, orbitRaf = null;
+
+// Output device mode — decides which spatialization technique is used:
+// 'fone'   → HRTF (PannerNode) is correct for headphones (no crosstalk).
+// 'caixas' → Pro-Logic-style phase inversion is correct for stereo speakers
+//            (relies on acoustic crosstalk between the two speakers).
+let outputMode = 'fone'; // 'fone' | 'caixas'
+
+// Phase correction state (Pro-Logic-style rear disambiguation)
+let phaseActive = false, phaseSide = 'none'; // 'none' | 'L' | 'R'
+let phaseSplitter, phaseMerger, phaseFilterL, phaseFilterR, phaseDryGain, phaseWetGain;
+
+// Normalisation: RMS ratio stereo vs 3D (calculated once per file)
+let rmsRatio = 1.0;
+
+const PRESETS = {
+  clube:     { az:  20, el: -10, dist:  8 },
+  festival:  { az:  40, el:   0, dist: 16 },
+  studio:    { az:   5, el:   0, dist:  2 },
+  headphone: { az:   8, el:  -5, dist:  1 },
+};
+
+// ═══════════════════════════════════════════════
+//  SCREEN NAV
+// ═══════════════════════════════════════════════
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 's-player') { initJoystick(); initDistDrag(); initRadar(); initElevation(); init3D(); startVisualizationLoop(); }
+}
+
+// ═══════════════════════════════════════════════
+//  UPLOAD / DRAG & DROP
+// ═══════════════════════════════════════════════
+const dropZone   = document.getElementById('dropZone');
+const fileInput  = document.getElementById('fileInput');
+const btnConvert = document.getElementById('btnConvert');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('audio/')) handleFile(f);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+function handleFile(file) {
+  trackFileName = file.name.replace(/\.[^/.]+$/,'');
+  document.getElementById('trackName').textContent = trackFileName;
+  btnConvert.style.display = 'block';
+  dropZone.querySelector('.drop-title').textContent = '✓ ' + file.name;
+  dropZone.querySelector('.drop-hint').textContent = 'Pronto para converter';
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      audioBuffer = await audioCtx.decodeAudioData(e.target.result.slice(0));
+      rmsRatio = calcRmsRatio(audioBuffer);
+      const d = audioBuffer.duration;
+      document.getElementById('timeTot').textContent = fmtTime(d);
+      document.getElementById('seekBar').max = Math.floor(d);
+    } catch(err){ console.warn(err); }
+  };
+  reader.readAsArrayBuffer(file);
+  try { dataLayer.push({ event: 'upload_track', track_name: trackFileName }); } catch(e){}
+}
+
+btnConvert.addEventListener('click', () => { if (trackFileName) startConversion(); });
+
+// ═══════════════════════════════════════════════
+//  NORMALISATION — RMS RATIO
+//  Compares avg RMS of stereo buffer to expected
+//  attenuation when PannerNode rolloff kicks in.
+//  We pre-compute a compensation gain for 3D mode.
+// ═══════════════════════════════════════════════
+function calcRmsRatio(buf) {
+  // Sample first 5s (or whole file if shorter)
+  const sampleLen = Math.min(buf.sampleRate * 5, buf.length);
+  let sumSq = 0;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const data = buf.getChannelData(ch);
+    for (let i = 0; i < sampleLen; i++) sumSq += data[i] * data[i];
+  }
+  const rms = Math.sqrt(sumSq / (sampleLen * buf.numberOfChannels));
+  // Empirical: PannerNode HRTF at dist=3 with rolloff=1.5 reduces ~6–9 dB
+  // We target 0 dB relative change → compensation ≈ 1/rolloff_at_dist
+  // simple model: gain_comp = dist / refDist  (inverse distance model)
+  const refDist = 1;
+  const compGain = Math.min(pos.dist / refDist, 4); // cap at +12dB
+  return rms > 0 ? compGain : 1;
+}
+
+function updateNormGain() {
+  if (!normGainNode) return;
+  const dist = pos.dist;
+  const refDist = 1;
+  let comp;
+  if (!is3D) {
+    comp = 1.0; // stereo reference
+  } else if (outputMode === 'fone') {
+    // HRTF (PannerNode) has its own real distance rolloff — this compensates
+    // so 3D mode doesn't sound quieter than stereo at a nominal distance.
+    comp = Math.min(dist / refDist, 4);
+  } else {
+    // 'caixas': no PannerNode in this path, so there's no real attenuation to
+    // compensate for. Using the same "compensation" formula here just made
+    // farther sound LOUDER with no counterpart — real distance attenuation
+    // instead (Web Audio's own 'inverse' distance law, rolloff=1).
+    comp = refDist / (refDist + (dist - refDist));
+  }
+  normGainNode.gain.linearRampToValueAtTime(comp, audioCtx.currentTime + 0.08);
+}
+
+// Air-absorption lowpass: only meaningful in 'caixas' mode (HRTF handles its
+// own tonal cues in 'fone'). Cutoff falls linearly from ~19kHz (near) to
+// 1.5kHz (at RADAR_MAX_DIST/20m) — farther sources sound progressively muffled.
+function updateDistanceFilter() {
+  if (!distanceFilterNode || !audioCtx) return;
+  let cutoff = 20000;
+  if (is3D && outputMode === 'caixas') {
+    cutoff = Math.max(1500, 20000 - pos.dist * 900);
+  }
+  distanceFilterNode.frequency.linearRampToValueAtTime(cutoff, audioCtx.currentTime + 0.08);
+}
+
+// ═══════════════════════════════════════════════
+//  LOADING
+// ═══════════════════════════════════════════════
+const STEPS = [
+  [0,  'Analisando frequências...'],
+  [20, 'Calculando RMS e normalização...'],
+  [45, 'Aplicando espacialização HRTF...'],
+  [70, 'Mapeando campo binaural...'],
+  [90, 'Finalizando...'],
+];
+function startConversion() {
+  goScreen('s-loading');
+  const bar = document.getElementById('loadBar');
+  const step = document.getElementById('loadStep');
+  let idx = 0;
+  function tick() {
+    if (idx >= STEPS.length) return;
+    const [pct, msg] = STEPS[idx++];
+    bar.style.width = pct + '%';
+    step.textContent = msg;
+    const delay = idx === STEPS.length ? 500 : 650 + Math.random()*300;
+    setTimeout(tick, delay);
+  }
+  tick();
+  setTimeout(() => {
+    bar.style.width = '100%';
+    step.textContent = '✓ Conversão concluída!';
+    setTimeout(() => {
+      goScreen('s-player');
+      setupAudio();
+      try { dataLayer.push({ event: 'conversion_complete' }); } catch(e){}
+    }, 700);
+  }, 3600);
+}
+
+// ═══════════════════════════════════════════════
+//  AUDIO ENGINE
+// ═══════════════════════════════════════════════
+let startOffset = 0, startedAt = 0;
+
+function setupAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; } // in case a live session was left running
+  exitLiveMode();
+  buildGraph();
+  startViz();
+  is3D = false;
+  updateABUI();
+  resetToPreset(currentPreset);
+}
+
+// ═══════════════════════════════════════════════
+//  LIVE TAB-AUDIO CAPTURE
+//  Captures audio from another browser tab (YouTube,
+//  Spotify Web, etc.) via getDisplayMedia — the browser
+//  shares audio it's already playing, no download/backend
+//  involved. Feeds it into the same processing graph as
+//  an uploaded file, but as a continuous live stream
+//  (no seek/duration/play-pause — it's always "on" while
+//  the tab share is active).
+// ═══════════════════════════════════════════════
+let liveStream = null, liveSourceNode = null;
+
+async function startLiveCapture() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    alert('Seu navegador não suporta captura de aba. Tente Chrome ou Edge atualizados.');
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: {
+        // suppressLocalAudioPlayback mutes the SOURCE tab's own speaker output
+        // while it's being captured (Chrome/Edge) — without it, you hear both
+        // the original tab and our processed version at once.
+        suppressLocalAudioPlayback: true,
+        // These three default to "on" for voice/video-call capture and cause
+        // a pumping/"noise reduction" artifact on music — echo cancellation
+        // and noise suppression fight the actual program material, and auto
+        // gain constantly rides the level. Explicitly disabled for full-range
+        // audio. Ignored safely by browsers that don't support any of these.
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        // Without this, the browser may hand back a mono-downmixed track —
+        // there's no width to control if L already equals R at capture time.
+        channelCount: { ideal: 2 },
+      }
+    });
+  } catch (err) {
+    if (err.name !== 'NotAllowedError') console.warn(err);
+    return; // user cancelled the picker
+  }
+  const audioTracks = stream.getAudioTracks();
+  if (audioTracks.length === 0) {
+    alert('Nenhum áudio foi compartilhado. Ao escolher a aba, marque "Compartilhar áudio da guia".');
+    stream.getTracks().forEach(t => t.stop());
+    return;
+  }
+  stream.getVideoTracks().forEach(t => t.stop()); // we only need the audio track
+  console.log('[FNW 3D Audio] captured audio settings:', audioTracks[0].getSettings());
+
+  liveStream = stream;
+  trackFileName = 'Áudio ao vivo (aba compartilhada)';
+  document.getElementById('trackName').textContent = trackFileName;
+
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  buildGraph();
+  startViz();
+  is3D = false;
+  updateABUI();
+  resetToPreset(currentPreset);
+
+  liveSourceNode = audioCtx.createMediaStreamSource(stream);
+  liveSourceNode.connect(analyserNode);
+  routeForMode();
+
+  goScreen('s-player');
+  enterLiveMode();
+
+  audioTracks[0].addEventListener('ended', stopLiveCapture);
+}
+
+function enterLiveMode() {
+  document.getElementById('seekWrap').style.display = 'none';
+  document.getElementById('ctrlRow').style.display = 'none';
+  document.getElementById('btnStopLive').style.display = 'flex';
+  document.getElementById('normBadge').classList.remove('visible');
+  document.getElementById('liveBadge').classList.add('visible');
+}
+
+function exitLiveMode() {
+  document.getElementById('seekWrap').style.display = '';
+  document.getElementById('ctrlRow').style.display = '';
+  document.getElementById('btnStopLive').style.display = 'none';
+  document.getElementById('liveBadge').classList.remove('visible');
+}
+
+function stopLiveCapture() {
+  if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
+  if (liveSourceNode) { try { liveSourceNode.disconnect(); } catch(e){} liveSourceNode = null; }
+  exitLiveMode();
+  goScreen('s-upload');
+}
+
+function buildGraph() {
+  if (sourceNode) { try { sourceNode.disconnect(); } catch(e){} }
+  phaseSide = 'none'; phaseActive = false;
+  analyserNode   = audioCtx.createAnalyser();
+  analyserNode.fftSize = 256;
+  gainNode       = audioCtx.createGain();
+  gainNode.gain.value = parseFloat(document.getElementById('volBar').value);
+  normGainNode   = audioCtx.createGain();
+  normGainNode.gain.value = 1.0;
+  pannerNode     = audioCtx.createPanner();
+  pannerNode.panningModel  = 'HRTF';
+  pannerNode.distanceModel = 'inverse';
+  pannerNode.refDistance   = 1;
+  pannerNode.maxDistance   = 100;
+  pannerNode.rolloffFactor = 1.5;
+
+  // Distance lowpass — simulates air absorption ('caixas' mode only): farther
+  // sources lose high frequencies, on top of the real distance gain rolloff
+  // in updateNormGain(). Transparent (20kHz, effectively no-op) otherwise.
+  distanceFilterNode = audioCtx.createBiquadFilter();
+  distanceFilterNode.type = 'lowpass';
+  distanceFilterNode.frequency.value = 20000;
+  distanceFilterNode.Q.value = 0.7;
+
+  // Stereo width (M/S-equivalent, computed directly as a 2×2 matrix on L/R):
+  //   L' = L·a + R·b,  R' = L·b + R·a,  where a=(1+width)/2, b=(1-width)/2
+  // width=1 → a=1,b=0 (unchanged); width=0 → a=b=0.5 (mono); width=2 → wider.
+  // Applied to the source itself, before panning/HRTF/phase, in both output modes.
+  widthSplitter = audioCtx.createChannelSplitter(2);
+  widthMerger   = audioCtx.createChannelMerger(2);
+  widthLL = audioCtx.createGain(); widthLL.gain.value = 1; // L → L'
+  widthRL = audioCtx.createGain(); widthRL.gain.value = 0; // R → L'
+  widthLR = audioCtx.createGain(); widthLR.gain.value = 0; // L → R'
+  widthRR = audioCtx.createGain(); widthRR.gain.value = 1; // R → R'
+  widthSplitter.connect(widthLL, 0);
+  widthSplitter.connect(widthLR, 0);
+  widthSplitter.connect(widthRL, 1);
+  widthSplitter.connect(widthRR, 1);
+  widthLL.connect(widthMerger, 0, 0);
+  widthRL.connect(widthMerger, 0, 0);
+  widthLR.connect(widthMerger, 0, 1);
+  widthRR.connect(widthMerger, 0, 1);
+  distanceFilterNode.connect(widthSplitter);
+
+  // Simple stereo pan for 'caixas' (speaker) mode — linear across the full
+  // −180°..180° range so the L/R sweep keeps moving all the way to the back,
+  // instead of folding back to center past ±90° like a sine pan law would.
+  panNode = audioCtx.createStereoPanner();
+  panNode.pan.value = 0;
+
+  // Phase correction network — Pro-Logic-style rear disambiguation.
+  // Engages automatically past ±90° azimuth (source behind the listener, either side).
+  // Full 180° phase shift (polarity inversion) on R relative to L — the classic
+  // Dolby Pro Logic trick for a diffuse, source-less "behind you" image.
+  phaseSplitter = audioCtx.createChannelSplitter(2);
+  phaseMerger   = audioCtx.createChannelMerger(2);
+  phaseFilterL  = audioCtx.createGain(); phaseFilterL.gain.value = 1;
+  phaseFilterR  = audioCtx.createGain(); phaseFilterR.gain.value = 1;
+  phaseDryGain  = audioCtx.createGain(); phaseDryGain.gain.value = 1;
+  phaseWetGain  = audioCtx.createGain(); phaseWetGain.gain.value = 0;
+  phaseSplitter.connect(phaseFilterL, 0);
+  phaseSplitter.connect(phaseFilterR, 1);
+  phaseFilterL.connect(phaseMerger, 0, 0);
+  phaseFilterR.connect(phaseMerger, 0, 1);
+  phaseMerger.connect(phaseWetGain);
+  // Width is applied to the SOURCE, before pan/HRTF/phase — the phase decoder
+  // needs to see the source's own L/R correlation. A wide (decorrelated)
+  // source gives the phase trick real material to invert; a narrow/mono
+  // source naturally gives it less to work with. That interaction is the
+  // point: width shapes what front vs. behind ends up sounding like,
+  // it isn't a final trim slapped on top of the spatialized result.
+  widthMerger.connect(panNode);
+  panNode.connect(phaseDryGain);
+  panNode.connect(phaseSplitter);
+  phaseDryGain.connect(gainNode);
+  phaseWetGain.connect(gainNode);
+
+  applyPosition();
+  updateStereoWidth();
+  routeForMode();
+}
+
+function routeForMode() {
+  if (!analyserNode) return;
+  try { analyserNode.disconnect(); } catch(e){}
+  try { normGainNode.disconnect(); } catch(e){}
+  try { gainNode.disconnect(); } catch(e){}
+  // HRTF only makes sense for headphones (no crosstalk); on speakers we bypass
+  // it and let the phase-correction (Pro Logic style) network do the work.
+  const useHRTF = is3D && outputMode === 'fone';
+  if (useHRTF) {
+    analyserNode.connect(pannerNode);
+    pannerNode.connect(normGainNode);
+  } else {
+    analyserNode.connect(normGainNode);
+  }
+  // normGain → distance lowpass (air absorption, 'caixas' only) → stereo
+  // width (shapes the source's own L/R correlation) → pan (speaker mode
+  // only) → dry/wet phase-correction split, which crossfades in
+  // updatePhaseCorrection().
+  normGainNode.connect(distanceFilterNode);
+  gainNode.connect(audioCtx.destination);
+  updateNormGain();
+  updateDistanceFilter();
+  updatePan();
+  updatePhaseCorrection();
+}
+
+function playFrom(offset) {
+  if (sourceNode) { try { sourceNode.stop(); sourceNode.disconnect(); } catch(e){} }
+  if (!audioBuffer) return;
+  sourceNode = audioCtx.createBufferSource();
+  sourceNode.buffer = audioBuffer;
+  sourceNode.connect(analyserNode);
+  routeForMode();
+  sourceNode.start(0, offset);
+  startedAt  = audioCtx.currentTime;
+  startOffset = offset;
+  isPlaying  = true;
+  updatePlayIcon();
+  startSeekUpdate();
+  sourceNode.onended = () => {
+    const played = audioCtx.currentTime - startedAt + startOffset;
+    if (isPlaying && audioBuffer && played >= audioBuffer.duration - 0.2) {
+      isPlaying = false; updatePlayIcon(); clearInterval(seekInterval);
+    }
+  };
+}
+
+function togglePlay() {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (isPlaying) {
+    startOffset = Math.min(audioCtx.currentTime - startedAt + startOffset, audioBuffer ? audioBuffer.duration : 0);
+    if (sourceNode) { try { sourceNode.stop(); } catch(e){} }
+    isPlaying = false; clearInterval(seekInterval);
+  } else {
+    playFrom(startOffset);
+  }
+  updatePlayIcon();
+}
+
+function skip(s) {
+  const wasPlaying = isPlaying;
+  let newOff = (audioCtx ? audioCtx.currentTime - startedAt + startOffset : 0) + s;
+  newOff = Math.max(0, Math.min(audioBuffer ? audioBuffer.duration : 0, newOff));
+  if (sourceNode) { try { sourceNode.stop(); } catch(e){} }
+  isPlaying = false;
+  if (wasPlaying) playFrom(newOff);
+  else { startOffset = newOff; updateSeekUI(newOff); }
+}
+
+function updatePlayIcon() {
+  document.getElementById('playIcon').innerHTML = isPlaying
+    ? '<rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/>'
+    : '<polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/>';
+}
+
+function startSeekUpdate() {
+  clearInterval(seekInterval);
+  seekInterval = setInterval(() => {
+    if (!audioCtx || !isPlaying) return;
+    updateSeekUI(audioCtx.currentTime - startedAt + startOffset);
+  }, 250);
+}
+
+function updateSeekUI(cur) {
+  const dur = audioBuffer ? audioBuffer.duration : 0;
+  document.getElementById('seekBar').value = dur ? (cur/dur)*100 : 0;
+  document.getElementById('timeCur').textContent = fmtTime(cur);
+  document.getElementById('timeTot').textContent = fmtTime(dur);
+}
+
+function fmtTime(s) {
+  if (!s||isNaN(s)) return '0:00';
+  return Math.floor(s/60)+':'+Math.floor(s%60).toString().padStart(2,'0');
+}
+
+document.getElementById('seekBar').addEventListener('input', function() {
+  const dur = audioBuffer ? audioBuffer.duration : 0;
+  const newOff = (this.value/100) * dur;
+  const was = isPlaying;
+  if (sourceNode) { try { sourceNode.stop(); } catch(e){} }
+  isPlaying = false; startOffset = newOff; updateSeekUI(newOff);
+  if (was) playFrom(newOff);
+});
+
+document.getElementById('volBar').addEventListener('input', function() {
+  if (gainNode) gainNode.gain.value = parseFloat(this.value);
+});
+
+// ═══════════════════════════════════════════════
+//  A/B TOGGLE + NORMALISATION
+// ═══════════════════════════════════════════════
+function setMode(mode) {
+  is3D = (mode === '3d');
+  updateABUI();
+  const was = isPlaying;
+  const off = audioCtx ? Math.min(audioCtx.currentTime - startedAt + startOffset, audioBuffer ? audioBuffer.duration : 0) : startOffset;
+  if (sourceNode) { try { sourceNode.stop(); } catch(e){} }
+  isPlaying = false; startOffset = off;
+  routeForMode(); // also calls updateNormGain
+  if (was) playFrom(off);
+  // Show norm badge briefly in 3D mode
+  const badge = document.getElementById('normBadge');
+  if (is3D) {
+    badge.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+  }
+  try { dataLayer.push({ event: 'ab_toggle', mode }); } catch(e){}
+}
+
+function updateABUI() {
+  document.getElementById('btnStereo').classList.toggle('active', !is3D);
+  document.getElementById('btn3d').classList.toggle('active', is3D);
+  document.getElementById('abSlider').classList.toggle('right', is3D);
+}
+
+// ═══════════════════════════════════════════════
+//  POSITION ENGINE
+// ═══════════════════════════════════════════════
+function applyPosition() {
+  if (!pannerNode) return;
+  // Convert spherical (az degrees, el degrees, dist m) → cartesian
+  const azRad = pos.az * Math.PI / 180;
+  const elRad = pos.el * Math.PI / 180;
+  const x = pos.dist * Math.sin(azRad) * Math.cos(elRad);
+  const y = pos.dist * Math.sin(elRad);
+  const z = -pos.dist * Math.cos(azRad) * Math.cos(elRad);
+  pannerNode.setPosition(x, y, z);
+  updateNormGain();
+  updateDistanceFilter();
+  updatePan();
+  updatePhaseCorrection();
+  updatePhaseBoost();
+  updateChips();
+  updateSlidersUI();
+  updateJoystickDot();
+  updateDistThumb();
+  recordAutomationSample(); // no-op unless a movement recording is in progress
+  positionTrail.push({ az: pos.az, el: pos.el, dist: pos.dist, t: Date.now() });
+}
+
+function updateChips() {
+  document.getElementById('chipAz').textContent   = Math.round(pos.az) + '°';
+  document.getElementById('chipEl').textContent   = Math.round(pos.el) + '°';
+  document.getElementById('chipDist').textContent = pos.dist.toFixed(1) + 'm';
+}
+
+// ═══════════════════════════════════════════════
+//  STEREO WIDTH — applies to the source itself, before
+//  panning/HRTF/phase, in both output modes.
+// ═══════════════════════════════════════════════
+function onWidthChange() {
+  stereoWidth = parseFloat(document.getElementById('widthBar').value) / 100;
+  document.getElementById('widthVal').textContent = Math.round(stereoWidth * 100) + '%';
+  updateStereoWidth();
+}
+
+function updateStereoWidth() {
+  if (!widthLL || !audioCtx) return;
+  const a = (1 + stereoWidth) / 2; // L→L' and R→R'
+  const b = (1 - stereoWidth) / 2; // R→L' and L→R'
+  const t = audioCtx.currentTime + 0.05;
+  widthLL.gain.linearRampToValueAtTime(a, t);
+  widthRR.gain.linearRampToValueAtTime(a, t);
+  widthRL.gain.linearRampToValueAtTime(b, t);
+  widthLR.gain.linearRampToValueAtTime(b, t);
+}
+
+// ═══════════════════════════════════════════════
+//  STEREO PAN ('caixas' mode only)
+//  Linear 0°→150° up to PAN_CAP, so the L/R sweep keeps
+//  moving with real directional movement. Past 150°, we
+//  compensate back down toward PAN_AT_180 — boosting the
+//  "quiet" channel again — so by 180° both channels carry
+//  near-equal volume. That balance is what lets the phase
+//  inversion (Pro Logic trick) fully cancel/diffuse the
+//  image, giving the "directly behind" sensation on just
+//  two speakers instead of just sounding hard-panned.
+// ═══════════════════════════════════════════════
+const PAN_CAP     = 0.65; // peak pan magnitude, reached at ±150°
+const PAN_AT_180  = 0;    // exact center at ±180° — required for true mono-sum
+                           // cancellation (equal gain + 180° phase + zero delay),
+                           // together with the symmetric boost in updatePhaseBoost().
+const PAN_PEAK_AZ = 150;
+
+function panMagnitude(absAz) {
+  if (absAz <= PAN_PEAK_AZ) return (absAz / PAN_PEAK_AZ) * PAN_CAP;
+  const t = Math.min(1, (absAz - PAN_PEAK_AZ) / (180 - PAN_PEAK_AZ));
+  return PAN_CAP + (PAN_AT_180 - PAN_CAP) * t;
+}
+
+function updatePan() {
+  if (!panNode || !audioCtx) return;
+  let target = 0;
+  if (is3D && outputMode === 'caixas') {
+    target = Math.sign(pos.az) * panMagnitude(Math.min(180, Math.abs(pos.az)));
+  }
+  panNode.pan.linearRampToValueAtTime(target, audioCtx.currentTime + 0.06);
+}
+
+// ═══════════════════════════════════════════════
+//  OUTPUT MODE — headphones use HRTF, speakers use
+//  the Pro-Logic-style phase network (see routeForMode).
+// ═══════════════════════════════════════════════
+function setOutputMode(mode) {
+  outputMode = mode;
+  document.getElementById('btnOutFone').classList.toggle('active', mode === 'fone');
+  document.getElementById('btnOutCaixas').classList.toggle('active', mode === 'caixas');
+  document.getElementById('outputHint').textContent = mode === 'fone'
+    ? 'HRTF binaural ativo — ideal para fone de ouvido.'
+    : 'HRTF desligado · pan estéreo até ±180° + fase (Pro Logic) acima de ±90° — ideal para caixas de som.';
+  routeForMode(); // rewires HRTF in/out and re-evaluates the phase network
+}
+
+// ═══════════════════════════════════════════════
+//  PHASE CORRECTION (auto, ±90°+ — Pro Logic style)
+//  Only engages in 'caixas' output mode; HRTF handles
+//  spatialization on headphones instead.
+// ═══════════════════════════════════════════════
+function updatePhaseCorrection() {
+  if (!phaseDryGain || !phaseWetGain || !phaseFilterL || !phaseFilterR || !audioCtx) {
+    phaseActive = false; phaseSide = 'none'; updatePhaseUI(); return;
+  }
+  let nextSide = 'none';
+  if (is3D && outputMode === 'caixas') {
+    if (pos.az > 90) nextSide = 'R';
+    else if (pos.az < -90) nextSide = 'L';
+  }
+  if (nextSide !== phaseSide) {
+    phaseSide   = nextSide;
+    phaseActive = phaseSide !== 'none';
+    const wet = phaseActive ? 1 : 0;
+    const dry = phaseActive ? 0 : 1;
+    // filterL/filterR sign+magnitude are owned exclusively by updatePhaseBoost()
+    // (called right after this, every applyPosition tick) — only dry/wet here,
+    // to avoid two functions scheduling conflicting ramps on the same params.
+    const now = audioCtx.currentTime;
+    const t   = now + 0.12;
+    [[phaseDryGain.gain, dry], [phaseWetGain.gain, wet]]
+      .forEach(([param, target]) => {
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(param.value, now);
+        param.linearRampToValueAtTime(target, t);
+      });
+  }
+  updatePhaseUI();
+}
+
+// Past 150°, boost the inverted (quiet) channel up to +6dB by 180° — the pan
+// compensation alone still leaves the origin side louder; this closes that
+// gap so the phase trick feels strong AND balanced right at "dead behind".
+const PHASE_BOOST_DB  = 6;
+const PHASE_BOOST_MAX = Math.pow(10, PHASE_BOOST_DB / 20); // ≈ 1.995x
+
+function phaseBoostFor(absAz) {
+  if (absAz <= PAN_PEAK_AZ) return 1;
+  const t = Math.min(1, (absAz - PAN_PEAK_AZ) / (180 - PAN_PEAK_AZ));
+  return 1 + (PHASE_BOOST_MAX - 1) * t;
+}
+
+function updatePhaseBoost() {
+  if (!phaseFilterL || !phaseFilterR || !audioCtx || phaseSide === 'none') return;
+  // Symmetric: both channels scale up together (+boost / −boost, equal
+  // magnitude) instead of only the inverted channel gaining level. Combined
+  // with pan→0 at 180°, this keeps L and R exactly equal-and-opposite, so a
+  // mono sum (L+R) truly nulls at dead-behind — matching real Dolby-matrix
+  // mono-compatibility behavior — while still getting louder/stronger overall.
+  const boost = phaseBoostFor(Math.min(180, Math.abs(pos.az)));
+  const t = audioCtx.currentTime + 0.06;
+  if (phaseSide === 'R') {
+    phaseFilterL.gain.linearRampToValueAtTime(-boost, t);
+    phaseFilterR.gain.linearRampToValueAtTime(boost, t);
+  } else if (phaseSide === 'L') {
+    phaseFilterR.gain.linearRampToValueAtTime(-boost, t);
+    phaseFilterL.gain.linearRampToValueAtTime(boost, t);
+  }
+}
+
+function updatePhaseUI() {
+  const status = document.getElementById('phaseStatus');
+  if (!status) return;
+  if (outputMode !== 'caixas' || !is3D) { status.textContent = ''; return; }
+  if (phaseSide === 'R') status.textContent = 'Fase ativa · L invertido (atrás à direita)';
+  else if (phaseSide === 'L') status.textContent = 'Fase ativa · R invertido (atrás à esquerda)';
+  else status.textContent = 'Armada · aguardando ±90°';
+}
+
+// ═══════════════════════════════════════════════
+//  ITU-R BS.775 CALIBRATION TEST
+//  Sweeps filtered pink noise through the 5 canonical
+//  loudspeaker positions (C, L, R, LS, RS), reusing the
+//  app's own spatialization pipeline — HRTF in 'fone'
+//  mode, pan+phase in 'caixas' mode — so it tests exactly
+//  what the listener will actually hear.
+// ═══════════════════════════════════════════════
+// pan/phaseSide are the direct, 'caixas'-mode overrides used for clear speaker
+// ID — the continuous "musical" pan curve (updatePan) is intentionally subtle
+// near ±30° for smooth movement during playback, which makes it useless for
+// calibration. pan:null means "reuse the normal az-driven pipeline" — used
+// for the combined step, where 180° is already our most-compensated,
+// most-boosted state (the closest 2-speaker equivalent of LS+RS together).
+const ITU_POSITIONS = [
+  { name: 'C · Centro',                 az:    0, pan:  0,    phaseSide: 'none' },
+  { name: 'L · Frente Esquerda',        az:  -30, pan: -1,    phaseSide: 'none' },
+  { name: 'R · Frente Direita',         az:   30, pan:  1,    phaseSide: 'none' },
+  { name: 'LS · Surround Esquerdo',     az: -110, pan: -0.7,  phaseSide: 'L' },
+  { name: 'RS · Surround Direito',      az:  110, pan:  0.7,  phaseSide: 'R' },
+  { name: 'LS+RS · Surround Combinado', az:  180, pan:  null, phaseSide: null },
+];
+const ITU_STEP_MS = 3000;
+const ITU_PHASE_GAIN = 1.5; // moderate boost for LS/RS individually (180° keeps its own +6dB max via updatePhaseBoost)
+
+let ituTestActive = false, ituTimer = null, ituIndex = 0, pinkNode = null;
+
+function createPinkNoiseNode() {
+  const node = audioCtx.createScriptProcessor(4096, 1, 1);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  node.onaudioprocess = (e) => {
+    const out = e.outputBuffer.getChannelData(0);
+    for (let i = 0; i < out.length; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616  * b5 - white * 0.0168980;
+      const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+      b6 = white * 0.115926;
+      out[i] = pink * 0.11;
+    }
+  };
+  return node;
+}
+
+function toggleItuTest() {
+  if (ituTestActive) stopItuTest(); else startItuTest();
+}
+
+function startItuTest() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!analyserNode) setupAudio();
+
+  // pause any track currently playing so the calibration tone is heard cleanly
+  if (isPlaying && sourceNode) { try { sourceNode.stop(); } catch(e){} isPlaying = false; updatePlayIcon(); clearInterval(seekInterval); }
+  if (sourceNode) { try { sourceNode.disconnect(); } catch(e){} }
+
+  if (!is3D) { is3D = true; updateABUI(); }
+
+  pinkNode = createPinkNoiseNode();
+  pinkNode.connect(analyserNode);
+  routeForMode();
+
+  ituTestActive = true;
+  ituIndex = 0;
+  document.getElementById('btnItuTest').innerHTML =
+    '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="var(--purple2)"/></svg> Parar teste';
+  stepItuTest();
+}
+
+function stepItuTest() {
+  if (!ituTestActive) return;
+  const p = ITU_POSITIONS[ituIndex % ITU_POSITIONS.length];
+
+  if (outputMode === 'caixas' && p.pan !== null) {
+    applyItuDirectPosition(p);
+  } else {
+    // 'fone' mode (HRTF handles it correctly at any angle) or the combined
+    // step, which reuses the normal 180° pipeline on purpose.
+    pos.az = p.az; pos.el = 0; pos.dist = 3;
+    applyPosition();
+  }
+
+  document.getElementById('ituStatus').textContent = `Testando: ${p.name} (${p.az}°)`;
+  ituIndex++;
+  ituTimer = setTimeout(stepItuTest, ITU_STEP_MS);
+}
+
+// Direct pan/phase override for 'caixas' calibration — bypasses the musical
+// pan curve so C/L/R/LS/RS are each unambiguous, the way a real calibration
+// tone should be (not a smooth, subtle 3D movement).
+function applyItuDirectPosition(p) {
+  const now = audioCtx.currentTime;
+  const t = now + 0.15;
+
+  panNode.pan.cancelScheduledValues(now);
+  panNode.pan.setValueAtTime(panNode.pan.value, now);
+  panNode.pan.linearRampToValueAtTime(p.pan, t);
+
+  const active = p.phaseSide !== 'none';
+  const gL = p.phaseSide === 'R' ? -ITU_PHASE_GAIN : 1;
+  const gR = p.phaseSide === 'L' ? -ITU_PHASE_GAIN : 1;
+  const wet = active ? 1 : 0, dry = active ? 0 : 1;
+  [[phaseFilterL.gain, gL], [phaseFilterR.gain, gR], [phaseDryGain.gain, dry], [phaseWetGain.gain, wet]]
+    .forEach(([param, target]) => {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(param.value, now);
+      param.linearRampToValueAtTime(target, t);
+    });
+
+  phaseSide = active ? p.phaseSide : 'none';
+  updatePhaseUI();
+}
+
+function stopItuTest() {
+  ituTestActive = false;
+  if (ituTimer) { clearTimeout(ituTimer); ituTimer = null; }
+  if (pinkNode) { try { pinkNode.disconnect(); } catch(e){} pinkNode = null; }
+  document.getElementById('btnItuTest').innerHTML =
+    '<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="none" stroke="var(--purple2)" stroke-width="2"/></svg> Iniciar teste (pink noise)';
+  document.getElementById('ituStatus').textContent = '';
+  routeForMode(); // drop the pink source from the graph; ready for normal playback again
+}
+
+// ═══════════════════════════════════════════════
+//  SAVE / LOAD SETTINGS (localStorage)
+//  Persists the tunables a listener actually cares about
+//  between sessions: output mode, width, preset/position,
+//  volume, A/B mode. Not track-specific (no file data).
+// ═══════════════════════════════════════════════
+const SETTINGS_KEY = 'fnw3daudio_settings_v1';
+
+function collectSettings() {
+  const activeTab = document.querySelector('.move-tab.active');
+  return {
+    savedAt: new Date().toISOString(),
+    outputMode,
+    stereoWidth,
+    currentPreset,
+    is3D,
+    pos: { az: pos.az, el: pos.el, dist: pos.dist },
+    volume: parseFloat(document.getElementById('volBar').value),
+    activeMoveTab: activeTab ? activeTab.dataset.tab : 'sliders',
+    orbit: {
+      active: orbitActive,
+      speed: parseFloat(document.getElementById('orbitSpeed').value),
+      elev:  parseFloat(document.getElementById('orbitElev').value),
+      dist:  parseFloat(document.getElementById('orbitDist').value),
+    },
+  };
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(collectSettings()));
+    showSettingsStatus('✓ Configurações salvas');
+  } catch (e) {
+    showSettingsStatus('Erro ao salvar configurações');
+  }
+}
+
+function loadSettings() {
+  let data;
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) { showSettingsStatus('Nenhuma configuração salva ainda'); return; }
+    data = JSON.parse(raw);
+  } catch (e) {
+    showSettingsStatus('Erro ao carregar configurações');
+    return;
+  }
+  applySettings(data);
+  showSettingsStatus('✓ Configurações carregadas');
+}
+
+function applySettings(data) {
+  if (!data) return;
+
+  if (typeof data.stereoWidth === 'number') {
+    stereoWidth = data.stereoWidth;
+    document.getElementById('widthBar').value = Math.round(stereoWidth * 100);
+    document.getElementById('widthVal').textContent = Math.round(stereoWidth * 100) + '%';
+    updateStereoWidth();
+  }
+  if (typeof data.volume === 'number') {
+    document.getElementById('volBar').value = data.volume;
+    if (gainNode) gainNode.gain.value = data.volume;
+  }
+  if (data.outputMode) setOutputMode(data.outputMode);
+
+  if (data.pos) { pos.az = data.pos.az; pos.el = data.pos.el; pos.dist = data.pos.dist; }
+  if (data.currentPreset) {
+    currentPreset = data.currentPreset;
+    document.querySelectorAll('.preset-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.preset === currentPreset));
+  }
+
+  if (data.orbit) {
+    if (typeof data.orbit.speed === 'number') {
+      document.getElementById('orbitSpeed').value = data.orbit.speed;
+      document.getElementById('orbitSpeedVal').textContent = data.orbit.speed.toFixed(1) + '×';
+    }
+    if (typeof data.orbit.elev === 'number') {
+      document.getElementById('orbitElev').value = data.orbit.elev;
+      document.getElementById('orbitElevVal').textContent = data.orbit.elev + '°';
+    }
+    if (typeof data.orbit.dist === 'number') {
+      document.getElementById('orbitDist').value = data.orbit.dist;
+      document.getElementById('orbitDistVal').textContent = data.orbit.dist.toFixed(1) + 'm';
+    }
+    if (typeof data.orbit.active === 'boolean' && data.orbit.active !== orbitActive) {
+      toggleOrbit();
+    }
+  }
+
+  if (data.activeMoveTab) {
+    const tabBtn = document.querySelector('.move-tab[data-tab="' + data.activeMoveTab + '"]');
+    if (tabBtn) setMoveTab(data.activeMoveTab, tabBtn);
+  }
+
+  // Position/HRTF-dependent state needs an active audio graph — if none
+  // exists yet (no track loaded / no live capture running), the rest of
+  // the settings above still applied; position applies once one starts.
+  if (pannerNode) {
+    if (typeof data.is3D === 'boolean' && data.is3D !== is3D) {
+      setMode(data.is3D ? '3d' : 'stereo');
+    } else {
+      applyPosition();
+    }
+  }
+}
+
+function showSettingsStatus(msg) {
+  const el = document.getElementById('settingsStatus');
+  if (!el) return;
+  el.textContent = msg;
+  setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 2500);
+}
+
+// ═══════════════════════════════════════════════
+//  MOVEMENT AUTOMATION — record/replay the az/el/dist
+//  curve itself (not the audio), so the exact same
+//  movement can be re-applied to a different track later,
+//  edited externally, or just archived. Every real call to
+//  applyPosition() is sampled — sliders, joystick, orbit,
+//  presets, the ITU test — whatever actually moved the source.
+// ═══════════════════════════════════════════════
+let isRecordingAutomation = false, automationData = [], automationStartTime = 0;
+let isPlayingAutomation = false, automationPlayTimers = [], loadedAutomation = null;
+
+function recordAutomationSample() {
+  if (!isRecordingAutomation) return;
+  automationData.push({
+    t: Math.round(performance.now() - automationStartTime),
+    az: pos.az, el: pos.el, dist: pos.dist,
+  });
+}
+
+function toggleAutomationRecording() {
+  if (isRecordingAutomation) stopAutomationRecording(); else startAutomationRecording();
+}
+
+function startAutomationRecording() {
+  if (isPlayingAutomation) stopPlayAutomation();
+  automationData = [];
+  automationStartTime = performance.now();
+  isRecordingAutomation = true;
+  updateAutomationUI();
+  recordAutomationSample(); // capture the starting position too
+}
+
+function stopAutomationRecording() {
+  isRecordingAutomation = false;
+  updateAutomationUI();
+  if (automationData.length > 1) {
+    baseMovementCurve = automationData.map(s => ({...s}));
+    resetMovementTransforms();
+    clearMovementPresetSelection();
+    exportAutomation();
+  }
+}
+
+function exportAutomation() {
+  const payload = {
+    type: 'fnw3daudio-automation',
+    version: APP_VERSION,
+    sampleCount: automationData.length,
+    samples: automationData,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fnw3daudio-automacao-${Date.now()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  document.getElementById('automationStatus').textContent = `✓ ${automationData.length} pontos salvos`;
+}
+
+function importAutomation(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let data;
+    try { data = JSON.parse(e.target.result); }
+    catch (err) { document.getElementById('automationStatus').textContent = 'Arquivo .json inválido'; return; }
+    if (!data.samples || !Array.isArray(data.samples) || !data.samples.length) {
+      document.getElementById('automationStatus').textContent = 'Formato de automação inválido';
+      return;
+    }
+    loadedAutomation = data.samples;
+    baseMovementCurve = data.samples.map(s => ({...s}));
+    resetMovementTransforms();
+    clearMovementPresetSelection();
+    document.getElementById('automationStatus').textContent = `✓ ${loadedAutomation.length} pontos importados`;
+    updateAutomationUI();
+  };
+  reader.onerror = () => { document.getElementById('automationStatus').textContent = 'Erro ao ler o arquivo'; };
+  reader.readAsText(file);
+  document.getElementById('importAutomation').value = '';
+}
+
+// ═══════════════════════════════════════════════
+//  MOVEMENT PRESETS (SFX) + TRANSFORMS
+//  Named parametric movement curves (bird, wind, animal),
+//  plus reversible transforms applied on top: reverse the
+//  direction in time, mirror L/R, invert near/far ("cone"),
+//  and continuous speed/distance scaling. Transforms always
+//  recompute from the untouched baseMovementCurve, so they
+//  can be freely toggled/adjusted without compounding.
+// ═══════════════════════════════════════════════
+let baseMovementCurve = null;
+let movementTransformState = { reverseDirection: false, mirrorSide: false, invertCone: false, speedPct: 100, distScalePct: 100 };
+
+function normalizeAz(az) {
+  let a = az % 360;
+  if (a > 180) a -= 360;
+  if (a < -180) a += 360;
+  return a;
+}
+
+function generateMovementPreset(name, durationMs) {
+  const steps = 60;
+  const samples = [];
+  for (let i = 0; i <= steps; i++) {
+    const p = i / steps; // 0..1
+    let az, el, dist;
+    if (name === 'passaro') {           // overhead front-to-back sweep, arcing up
+      az   = normalizeAz(-90 + 180 * p);
+      el   = 60 * Math.sin(p * Math.PI);
+      dist = 6;
+    } else if (name === 'vento') {      // fast, low, full side-to-side pass
+      az   = normalizeAz(-180 + 360 * p);
+      el   = 0;
+      dist = 3;
+    } else if (name === 'animal') {     // ground-level run-by: approaches, passes close, recedes
+      az   = normalizeAz(-120 + 240 * p);
+      el   = -20;
+      dist = 8 - 6 * Math.sin(p * Math.PI); // 8m → 2m (closest at midpoint) → 8m
+    } else if (name === 'passos') {     // walking by, ground-level, with a rhythmic step bob
+      az   = normalizeAz(-60 + 120 * p);
+      el   = -35 + 4 * Math.sin(p * Math.PI * 8); // ~4 step-bobs across the duration
+      dist = 2.5;
+    } else if (name === 'woosh') {      // fast transition sweep — rushes in close, then away
+      az   = normalizeAz(-150 + 300 * p);
+      el   = 15 * Math.sin(p * Math.PI);
+      dist = 12 - 10.5 * Math.sin(p * Math.PI); // 12m → 1.5m (closest at midpoint) → 12m
+    } else {                            // 'trovao' (nature) — distant, overhead, barely drifting
+      az   = normalizeAz(-15 + 30 * p);
+      el   = 55;
+      dist = 18;
+    }
+    samples.push({ t: Math.round(p * durationMs), az: +az.toFixed(1), el: +el.toFixed(1), dist: +dist.toFixed(2) });
+  }
+  return samples;
+}
+
+let currentPresetName = null;
+
+function clearMovementPresetSelection() {
+  currentPresetName = null;
+  document.querySelectorAll('.preset-btn[data-move-preset]').forEach(b => b.classList.remove('active'));
+}
+
+function loadMovementPreset(name) {
+  currentPresetName = name;
+  const durationMs = parseFloat(document.getElementById('moveDurationBar').value) * 1000;
+  baseMovementCurve = generateMovementPreset(name, durationMs);
+  resetMovementTransforms();
+  recomputeLoadedAutomation();
+  // Scoped to [data-move-preset] only — .preset-btn is shared with the
+  // spatialization presets and the transform toggle buttons, so a global
+  // querySelectorAll('.preset-btn') would wrongly clear those too.
+  document.querySelectorAll('.preset-btn[data-move-preset]').forEach(b =>
+    b.classList.toggle('active', b.dataset.movePreset === name));
+  document.getElementById('automationStatus').textContent = `✓ Preset carregado (${baseMovementCurve.length} pontos, ${(durationMs/1000).toFixed(1)}s)`;
+}
+
+function onMoveDurationChange() {
+  const secs = parseFloat(document.getElementById('moveDurationBar').value);
+  document.getElementById('moveDurationVal').textContent = secs.toFixed(1) + 's';
+  if (currentPresetName) loadMovementPreset(currentPresetName); // regenerate at the new duration
+}
+
+function transformReverseDirection(samples) {
+  const times = samples.map(s => s.t);
+  const reversedPositions = [...samples].reverse();
+  return reversedPositions.map((s, i) => ({ t: times[i], az: s.az, el: s.el, dist: s.dist }));
+}
+
+function transformMirrorSide(samples) {
+  return samples.map(s => ({ ...s, az: +normalizeAz(-s.az).toFixed(1) }));
+}
+
+function transformInvertCone(samples) {
+  const dists = samples.map(s => s.dist);
+  const min = Math.min(...dists), max = Math.max(...dists);
+  return samples.map(s => ({ ...s, dist: +(min + max - s.dist).toFixed(2) }));
+}
+
+function transformSpeed(samples, factor) {
+  return samples.map(s => ({ ...s, t: Math.round(s.t / factor) }));
+}
+
+function transformDistanceScale(samples, factor) {
+  return samples.map(s => ({ ...s, dist: Math.max(0.5, +(s.dist * factor).toFixed(2)) }));
+}
+
+function recomputeLoadedAutomation() {
+  if (!baseMovementCurve) return;
+  let curve = baseMovementCurve.map(s => ({...s}));
+  if (movementTransformState.mirrorSide)       curve = transformMirrorSide(curve);
+  if (movementTransformState.invertCone)       curve = transformInvertCone(curve);
+  if (movementTransformState.reverseDirection) curve = transformReverseDirection(curve);
+  if (movementTransformState.speedPct !== 100)     curve = transformSpeed(curve, movementTransformState.speedPct / 100);
+  if (movementTransformState.distScalePct !== 100) curve = transformDistanceScale(curve, movementTransformState.distScalePct / 100);
+  loadedAutomation = curve;
+  updateAutomationUI();
+}
+
+function applyMovementTransform(key) {
+  if (!baseMovementCurve) {
+    document.getElementById('automationStatus').textContent = 'Carregue um preset ou grave/importe um movimento primeiro';
+    return;
+  }
+  movementTransformState[key] = !movementTransformState[key];
+  syncMovementTransformUI();
+  recomputeLoadedAutomation();
+}
+
+function onMoveSpeedChange() {
+  movementTransformState.speedPct = parseFloat(document.getElementById('moveSpeedBar').value);
+  document.getElementById('moveSpeedVal').textContent = movementTransformState.speedPct + '%';
+  recomputeLoadedAutomation();
+}
+
+function onMoveDistScaleChange() {
+  movementTransformState.distScalePct = parseFloat(document.getElementById('moveDistScaleBar').value);
+  document.getElementById('moveDistScaleVal').textContent = movementTransformState.distScalePct + '%';
+  recomputeLoadedAutomation();
+}
+
+function resetMovementTransforms() {
+  movementTransformState = { reverseDirection: false, mirrorSide: false, invertCone: false, speedPct: 100, distScalePct: 100 };
+  document.getElementById('moveSpeedBar').value = 100;
+  document.getElementById('moveSpeedVal').textContent = '100%';
+  document.getElementById('moveDistScaleBar').value = 100;
+  document.getElementById('moveDistScaleVal').textContent = '100%';
+  syncMovementTransformUI();
+}
+
+function syncMovementTransformUI() {
+  document.getElementById('btnRevDir').classList.toggle('active', movementTransformState.reverseDirection);
+  document.getElementById('btnMirrorSide').classList.toggle('active', movementTransformState.mirrorSide);
+  document.getElementById('btnInvertCone').classList.toggle('active', movementTransformState.invertCone);
+}
+
+function togglePlayAutomation() {
+  if (isPlayingAutomation) stopPlayAutomation(); else startPlayAutomation();
+}
+
+function startPlayAutomation() {
+  const curve = loadedAutomation || automationData;
+  if (!curve || !curve.length) return;
+  if (isRecordingAutomation) stopAutomationRecording();
+  if (orbitActive) toggleOrbit(); // don't fight the orbit loop for pos control
+
+  isPlayingAutomation = true;
+  updateAutomationUI();
+  automationPlayTimers = curve.map(sample => setTimeout(() => {
+    pos.az = sample.az; pos.el = sample.el; pos.dist = sample.dist;
+    applyPosition();
+  }, sample.t));
+  const lastT = curve[curve.length - 1].t;
+  automationPlayTimers.push(setTimeout(() => { isPlayingAutomation = false; updateAutomationUI(); }, lastT + 50));
+}
+
+function stopPlayAutomation() {
+  automationPlayTimers.forEach(id => clearTimeout(id));
+  automationPlayTimers = [];
+  isPlayingAutomation = false;
+  updateAutomationUI();
+}
+
+function updateAutomationUI() {
+  const recBtn  = document.getElementById('btnRecordAutomation');
+  const playBtn = document.getElementById('btnPlayAutomation');
+  if (!recBtn || !playBtn) return;
+
+  recBtn.classList.toggle('recording', isRecordingAutomation);
+  recBtn.innerHTML = isRecordingAutomation
+    ? '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg> Parar Gravação'
+    : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="var(--purple2)"/></svg> Gravar Movimento';
+
+  playBtn.classList.toggle('recording', isPlayingAutomation);
+  playBtn.innerHTML = isPlayingAutomation
+    ? '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg> Parar'
+    : '<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="var(--purple2)" stroke="none"/></svg> Reproduzir';
+  playBtn.disabled = isRecordingAutomation || (!loadedAutomation && automationData.length === 0);
+}
+
+function exportSettings() {
+  const data = collectSettings();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fnw3daudio-settings-${Date.now()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showSettingsStatus('✓ Arquivo .json baixado');
+}
+
+function importSettings(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let data;
+    try {
+      data = JSON.parse(e.target.result);
+    } catch (err) {
+      showSettingsStatus('Arquivo .json inválido');
+      return;
+    }
+    applySettings(data);
+    showSettingsStatus('✓ Configurações importadas');
+  };
+  reader.onerror = () => showSettingsStatus('Erro ao ler o arquivo');
+  reader.readAsText(file);
+  document.getElementById('importFile').value = ''; // allow re-importing the same file later
+}
+
+// ═══════════════════════════════════════════════
+//  RECORD PROCESSED OUTPUT
+//  Taps gainNode (post HRTF/pan/phase/width, pre-destination)
+//  into a MediaStreamDestination so MediaRecorder captures
+//  exactly what's being heard — works for uploaded tracks
+//  and for live tab-audio capture alike.
+// ═══════════════════════════════════════════════
+let mediaRecorder = null, recordedChunks = [], recordDestNode = null;
+let isRecording = false, recordStartedAt = 0, recordTimerInterval = null;
+
+function toggleRecording() {
+  if (isRecording) stopRecording(); else startRecording();
+}
+
+function startRecording() {
+  if (!audioCtx || !gainNode) {
+    alert('Carregue um áudio ou inicie a captura ao vivo antes de gravar.');
+    return;
+  }
+  if (!window.MediaRecorder) {
+    alert('Seu navegador não suporta gravação (MediaRecorder). Tente Chrome ou Edge.');
+    return;
+  }
+
+  recordDestNode = audioCtx.createMediaStreamDestination();
+  gainNode.connect(recordDestNode);
+
+  const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+    : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+  recordedChunks = [];
+  mediaRecorder = mimeType ? new MediaRecorder(recordDestNode.stream, { mimeType }) : new MediaRecorder(recordDestNode.stream);
+  mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = finalizeRecording;
+  mediaRecorder.start();
+
+  isRecording = true;
+  recordStartedAt = Date.now();
+  updateRecordUI();
+  recordTimerInterval = setInterval(updateRecordUI, 500);
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  if (gainNode && recordDestNode) { try { gainNode.disconnect(recordDestNode); } catch(e){} }
+  clearInterval(recordTimerInterval);
+  isRecording = false;
+  updateRecordUI();
+}
+
+function finalizeRecording() {
+  if (!recordedChunks.length) return;
+  const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+  const url = URL.createObjectURL(blob);
+  const ext = blob.type.includes('webm') ? 'webm' : 'ogg';
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fnw3daudio-gravacao-${Date.now()}.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  document.getElementById('recordStatus').textContent = '✓ Gravação salva';
+  setTimeout(() => { document.getElementById('recordStatus').textContent = ''; }, 3000);
+}
+
+function updateRecordUI() {
+  const btn = document.getElementById('btnRecord');
+  const status = document.getElementById('recordStatus');
+  if (!btn) return;
+  btn.classList.toggle('recording', isRecording);
+  if (isRecording) {
+    const secs = Math.floor((Date.now() - recordStartedAt) / 1000);
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg> Parar Gravação (${fmtTime(secs)})`;
+    status.textContent = '🔴 Gravando o áudio processado...';
+  } else {
+    btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="var(--purple2)"/></svg> Gravar Áudio Processado';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  PRESETS
+// ═══════════════════════════════════════════════
+function setPreset(btn, name) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPreset = name;
+  resetToPreset(name);
+  try { dataLayer.push({ event: 'preset_change', preset: name }); } catch(e){}
+}
+
+function resetToPreset(name) {
+  const p = PRESETS[name];
+  pos.az   = p.az;
+  pos.el   = p.el;
+  pos.dist = p.dist;
+  applyPosition();
+}
+
+// ═══════════════════════════════════════════════
+//  MOVE TABS
+// ═══════════════════════════════════════════════
+function setMoveTab(name, btn) {
+  document.querySelectorAll('.move-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.move-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'joystick') { initJoystick(); initDistDrag(); }
+}
+
+// ═══════════════════════════════════════════════
+//  SLIDERS PANEL
+// ═══════════════════════════════════════════════
+function onSlider() {
+  pos.az   = parseFloat(document.getElementById('slAzimute').value);
+  pos.el   = parseFloat(document.getElementById('slElevacao').value);
+  pos.dist = parseFloat(document.getElementById('slDistancia').value);
+  applyPosition();
+}
+
+function updateSlidersUI() {
+  document.getElementById('slAzimute').value   = pos.az;
+  document.getElementById('slElevacao').value  = pos.el;
+  document.getElementById('slDistancia').value = pos.dist;
+  document.getElementById('valAzimute').textContent  = Math.round(pos.az) + '°';
+  document.getElementById('valElevacao').textContent  = Math.round(pos.el) + '°';
+  document.getElementById('valDistancia').textContent = pos.dist.toFixed(1) + 'm';
+}
+
+// ═══════════════════════════════════════════════
+//  RADAR DE POSIÇÃO — always-visible visual reference,
+//  independent of which Sliders/Joystick/Órbita tab is
+//  active. Top-down polar view: azimuth around, distance
+//  outward, a short stem showing elevation. Draws a fading
+//  trail of recent real movement plus (if one is loaded) the
+//  full planned path of the current preset/automation curve.
+// ═══════════════════════════════════════════════
+let radarCtx, radarW, radarH;
+let positionTrail = [];
+const RADAR_TRAIL_MS = 4000;
+const RADAR_MAX_DIST = 20;
+
+let radarListenersBound = false, radarDragging = false;
+
+function initRadar() {
+  const canvas = document.getElementById('radarCanvas');
+  if (!canvas) return;
+  radarCtx = canvas.getContext('2d');
+  radarW = canvas.offsetWidth; radarH = canvas.offsetHeight;
+  canvas.width  = radarW * window.devicePixelRatio;
+  canvas.height = radarH * window.devicePixelRatio;
+  radarCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  if (!radarListenersBound) {
+    canvas.addEventListener('mousedown', radarPointerDown);
+    canvas.addEventListener('mousemove', radarPointerMove);
+    window.addEventListener('mouseup', radarPointerUp);
+    canvas.addEventListener('touchstart', radarPointerDown, { passive: true });
+    canvas.addEventListener('touchmove', radarPointerMove, { passive: false });
+    canvas.addEventListener('touchend', radarPointerUp);
+    canvas.addEventListener('keydown', radarKeyDown);
+    radarListenersBound = true;
+  }
+
+}
+
+// Inverse of radarPolarToXY — converts a click/drag point back to azimuth+distance.
+function radarXYToPolar(x, y) {
+  const cx = radarW / 2, cy = radarH / 2, maxR = radarW / 2 - 16;
+  const dx = x - cx, dy = y - cy;
+  const r = Math.sqrt(dx * dx + dy * dy);
+  const az = normalizeAz(Math.atan2(dx, -dy) * 180 / Math.PI);
+  const dist = Math.max(0.5, Math.min(RADAR_MAX_DIST, (r / maxR) * RADAR_MAX_DIST));
+  return { az, dist };
+}
+
+function radarEventXY(e) {
+  const canvas = document.getElementById('radarCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: (clientX - rect.left) * (radarW / rect.width), y: (clientY - rect.top) * (radarH / rect.height) };
+}
+
+function radarPointerDown(e) {
+  radarDragging = true;
+  document.getElementById('radarCanvas').focus();
+  radarPointerMove(e);
+}
+
+function radarPointerMove(e) {
+  if (!radarDragging) return;
+  const { x, y } = radarEventXY(e);
+  const { az, dist } = radarXYToPolar(x, y);
+  pos.az = az; pos.dist = dist;
+  applyPosition();
+  if (e.cancelable) e.preventDefault();
+}
+
+function radarPointerUp() { radarDragging = false; }
+
+// Arrow Up/Down = elevation (Z) — az/dist (XY) come from dragging, so this
+// covers all 3 axes on the same control surface, feeding straight into
+// applyPosition() → automation recording, same as every other control.
+function radarKeyDown(e) {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  const step = e.shiftKey ? 10 : 3;
+  pos.el = Math.max(-90, Math.min(90, pos.el + (e.key === 'ArrowUp' ? step : -step)));
+  applyPosition();
+}
+
+function radarPolarToXY(az, dist) {
+  const maxR = radarW / 2 - 16;
+  const r = Math.min(1, dist / RADAR_MAX_DIST) * maxR;
+  const rad = az * Math.PI / 180; // 0°=front(top), + az sweeps clockwise (right)
+  return { x: radarW / 2 + r * Math.sin(rad), y: radarH / 2 - r * Math.cos(rad) };
+}
+
+function drawRadar() {
+  if (!radarCtx) return;
+  const ctx = radarCtx;
+  const cx = radarW / 2, cy = radarH / 2, maxR = radarW / 2 - 16;
+  ctx.clearRect(0, 0, radarW, radarH);
+
+  // distance rings + axes
+  ctx.strokeStyle = 'rgba(120,100,255,.15)'; ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75, 1].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2); ctx.stroke(); });
+  ctx.beginPath(); ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy); ctx.stroke();
+  ctx.fillStyle = 'rgba(107,114,153,.7)'; ctx.font = '9px Plus Jakarta Sans'; ctx.textAlign = 'center';
+  ctx.fillText('FRENTE', cx, cy - maxR - 4);
+  ctx.fillText('ATRÁS', cx, cy + maxR + 11);
+
+  // listener at center
+  ctx.fillStyle = 'rgba(232,234,245,.5)';
+  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+
+  // planned path of the loaded preset/automation curve, if any
+  const curve = loadedAutomation || baseMovementCurve;
+  if (curve && curve.length > 1) {
+    ctx.strokeStyle = 'rgba(159,111,245,.4)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    curve.forEach((s, i) => {
+      const { x, y } = radarPolarToXY(s.az, s.dist);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // recent real-movement trail, fading with age
+  const now = Date.now();
+  positionTrail = positionTrail.filter(p => now - p.t < RADAR_TRAIL_MS);
+  if (positionTrail.length > 1) {
+    ctx.lineWidth = 2;
+    for (let i = 1; i < positionTrail.length; i++) {
+      const a = radarPolarToXY(positionTrail[i - 1].az, positionTrail[i - 1].dist);
+      const b = radarPolarToXY(positionTrail[i].az, positionTrail[i].dist);
+      const age = (now - positionTrail[i].t) / RADAR_TRAIL_MS;
+      ctx.strokeStyle = `rgba(124,58,237,${(1 - age) * 0.7})`;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+
+  // current position marker, with a stem showing elevation (up = above, down = below)
+  const { x, y } = radarPolarToXY(pos.az, pos.dist);
+  const stemLen = (pos.el / 90) * 14;
+  ctx.strokeStyle = '#9F6FF5'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - stemLen); ctx.stroke();
+  ctx.fillStyle = '#9F6FF5';
+  ctx.shadowColor = '#7C3AED'; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+}
+
+// ═══════════════════════════════════════════════
+//  DRAWER — Movimento & Automação
+// ═══════════════════════════════════════════════
+function toggleDrawer(open) {
+  const drawer  = document.getElementById('automationDrawer');
+  const overlay = document.getElementById('drawerOverlay');
+  if (!drawer) return;
+  if (open) {
+    drawer.style.transform = 'translateX(0)';
+    overlay.style.display = 'block';
+    initRadar(); initElevation(); init3D(); // (re)size now that layout is settled
+    startVisualizationLoop();
+  } else {
+    drawer.style.transform = 'translateX(100%)';
+    overlay.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  VISUALIZATION LOOP — drives radar + elevation + 3D
+//  from one shared rAF, started once.
+// ═══════════════════════════════════════════════
+let vizLoopRaf = null;
+function startVisualizationLoop() {
+  if (vizLoopRaf) return;
+  (function loop() {
+    drawRadar();
+    drawElevation();
+    draw3D();
+    vizLoopRaf = requestAnimationFrame(loop);
+  })();
+}
+
+// ═══════════════════════════════════════════════
+//  ELEVATION PROFILE — complements the radar: X axis is
+//  distance, Y axis is elevation (looking at the listener
+//  from the side). Drag sets elevation + distance together,
+//  same interaction model as the radar for azimuth + distance.
+// ═══════════════════════════════════════════════
+let elevCtx, elevW, elevH, elevListenersBound = false, elevDragging = false;
+
+function initElevation() {
+  const canvas = document.getElementById('elevCanvas');
+  if (!canvas) return;
+  elevCtx = canvas.getContext('2d');
+  elevW = canvas.offsetWidth; elevH = canvas.offsetHeight;
+  canvas.width  = elevW * window.devicePixelRatio;
+  canvas.height = elevH * window.devicePixelRatio;
+  elevCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  if (!elevListenersBound) {
+    canvas.addEventListener('mousedown', elevPointerDown);
+    canvas.addEventListener('mousemove', elevPointerMove);
+    window.addEventListener('mouseup', elevPointerUp);
+    canvas.addEventListener('touchstart', elevPointerDown, { passive: true });
+    canvas.addEventListener('touchmove', elevPointerMove, { passive: false });
+    canvas.addEventListener('touchend', elevPointerUp);
+    canvas.addEventListener('keydown', radarKeyDown); // same ↑↓ = elevation behavior
+    elevListenersBound = true;
+  }
+}
+
+function elevPolarToXY(dist, el) {
+  const originX = 14, originY = elevH / 2;
+  const usableW = elevW - 28, usableH = elevH / 2 - 14;
+  const x = originX + Math.min(1, dist / RADAR_MAX_DIST) * usableW;
+  const y = originY - (el / 90) * usableH;
+  return { x, y };
+}
+
+function elevEventXY(e) {
+  const canvas = document.getElementById('elevCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: (clientX - rect.left) * (elevW / rect.width), y: (clientY - rect.top) * (elevH / rect.height) };
+}
+
+function elevXYToState(x, y) {
+  const originX = 14, originY = elevH / 2;
+  const usableW = elevW - 28, usableH = elevH / 2 - 14;
+  const dist = Math.max(0.5, Math.min(RADAR_MAX_DIST, ((x - originX) / usableW) * RADAR_MAX_DIST));
+  const el = Math.max(-90, Math.min(90, -((y - originY) / usableH) * 90));
+  return { dist, el };
+}
+
+function elevPointerDown(e) {
+  elevDragging = true;
+  document.getElementById('elevCanvas').focus();
+  elevPointerMove(e);
+}
+
+function elevPointerMove(e) {
+  if (!elevDragging) return;
+  const { x, y } = elevEventXY(e);
+  const { dist, el } = elevXYToState(x, y);
+  pos.dist = dist; pos.el = el;
+  applyPosition();
+  if (e.cancelable) e.preventDefault();
+}
+
+function elevPointerUp() { elevDragging = false; }
+
+function drawElevation() {
+  if (!elevCtx) return;
+  const ctx = elevCtx;
+  const originX = 14, originY = elevH / 2;
+  ctx.clearRect(0, 0, elevW, elevH);
+
+  ctx.strokeStyle = 'rgba(120,100,255,.15)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(originX, originY); ctx.lineTo(elevW - 8, originY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(originX, 12); ctx.lineTo(originX, elevH - 12); ctx.stroke();
+
+  ctx.fillStyle = 'rgba(107,114,153,.7)'; ctx.font = '9px Plus Jakarta Sans'; ctx.textAlign = 'left';
+  ctx.fillText('+90°', 2, 15);
+  ctx.fillText('−90°', 2, elevH - 6);
+  ctx.fillText('0°', 2, originY + 3);
+
+  ctx.fillStyle = 'rgba(232,234,245,.5)';
+  ctx.beginPath(); ctx.arc(originX, originY, 3, 0, Math.PI * 2); ctx.fill();
+
+  const curve = loadedAutomation || baseMovementCurve;
+  if (curve && curve.length > 1) {
+    ctx.strokeStyle = 'rgba(159,111,245,.4)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    curve.forEach((s, i) => {
+      const { x, y } = elevPolarToXY(s.dist, s.el);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  const now = Date.now();
+  if (positionTrail.length > 1) {
+    ctx.lineWidth = 2;
+    for (let i = 1; i < positionTrail.length; i++) {
+      if (now - positionTrail[i].t > RADAR_TRAIL_MS) continue;
+      const a = elevPolarToXY(positionTrail[i - 1].dist, positionTrail[i - 1].el);
+      const b = elevPolarToXY(positionTrail[i].dist, positionTrail[i].el);
+      const age = (now - positionTrail[i].t) / RADAR_TRAIL_MS;
+      ctx.strokeStyle = `rgba(124,58,237,${(1 - age) * 0.7})`;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+
+  const { x, y } = elevPolarToXY(pos.dist, pos.el);
+  ctx.fillStyle = '#9F6FF5'; ctx.shadowColor = '#7C3AED'; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+}
+
+// ═══════════════════════════════════════════════
+//  3D VIEW — hand-rolled canvas perspective projection
+//  (no external library, keeps the app self-contained).
+//  Drag rotates the camera only; it never moves the source —
+//  positioning still happens via the radar/elevation/sliders.
+// ═══════════════════════════════════════════════
+let canvas3DCtx, canvas3DW, canvas3DH, canvas3DListenersBound = false;
+let camYaw = 0.6, camPitch = -0.3, cam3DDragging = false, cam3DLastX = 0, cam3DLastY = 0;
+const SCENE_R = 10; // reference sphere radius in scene units
+
+function init3D() {
+  const canvas = document.getElementById('canvas3D');
+  if (!canvas) return;
+  canvas3DCtx = canvas.getContext('2d');
+  canvas3DW = canvas.offsetWidth; canvas3DH = canvas.offsetHeight;
+  canvas.width  = canvas3DW * window.devicePixelRatio;
+  canvas.height = canvas3DH * window.devicePixelRatio;
+  canvas3DCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  if (!canvas3DListenersBound) {
+    canvas.addEventListener('mousedown', cam3DPointerDown);
+    canvas.addEventListener('mousemove', cam3DPointerMove);
+    window.addEventListener('mouseup', cam3DPointerUp);
+    canvas.addEventListener('touchstart', cam3DPointerDown, { passive: true });
+    canvas.addEventListener('touchmove', cam3DPointerMove, { passive: false });
+    canvas.addEventListener('touchend', cam3DPointerUp);
+    canvas3DListenersBound = true;
+  }
+}
+
+function cam3DEventXY(e) {
+  const canvas = document.getElementById('canvas3D');
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function cam3DPointerDown(e) {
+  cam3DDragging = true;
+  const p = cam3DEventXY(e);
+  cam3DLastX = p.x; cam3DLastY = p.y;
+}
+
+function cam3DPointerMove(e) {
+  if (!cam3DDragging) return;
+  const p = cam3DEventXY(e);
+  camYaw += (p.x - cam3DLastX) * 0.01;
+  camPitch = Math.max(-1.4, Math.min(1.4, camPitch - (p.y - cam3DLastY) * 0.01));
+  cam3DLastX = p.x; cam3DLastY = p.y;
+  if (e.cancelable) e.preventDefault();
+}
+
+function cam3DPointerUp() { cam3DDragging = false; }
+
+// Rotates a scene-space point by camera yaw/pitch, then projects to 2D.
+function project3D(x, y, z) {
+  const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+  const x1 = x * cosY - z * sinY;
+  const z1 = x * sinY + z * cosY;
+  const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+  const y2 = y * cosP - z1 * sinP;
+  const z2 = y * sinP + z1 * cosP;
+
+  const camDist = 40, focal = 300;
+  const zEff = z2 + camDist;
+  const scale = focal / Math.max(zEff, 1);
+  return { x: canvas3DW / 2 + x1 * scale, y: canvas3DH / 2 - y2 * scale, scale };
+}
+
+// az/el/dist → scene-space xyz (same spherical convention as pannerNode).
+function posToScene(az, el, dist) {
+  const azRad = az * Math.PI / 180, elRad = el * Math.PI / 180;
+  const r = Math.min(1, dist / RADAR_MAX_DIST) * SCENE_R * 1.4 + 1;
+  return {
+    x: r * Math.sin(azRad) * Math.cos(elRad),
+    y: r * Math.sin(elRad),
+    z: -r * Math.cos(azRad) * Math.cos(elRad),
+  };
+}
+
+function draw3D() {
+  if (!canvas3DCtx) return;
+  const ctx = canvas3DCtx;
+  ctx.clearRect(0, 0, canvas3DW, canvas3DH);
+
+  // wireframe sphere — latitude rings
+  ctx.strokeStyle = 'rgba(120,100,255,.25)'; ctx.lineWidth = 1;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const y = SCENE_R * Math.sin(lat * Math.PI / 180);
+    const r = SCENE_R * Math.cos(lat * Math.PI / 180);
+    ctx.beginPath();
+    for (let a = 0; a <= 360; a += 10) {
+      const rad = a * Math.PI / 180;
+      const p = project3D(r * Math.sin(rad), y, -r * Math.cos(rad));
+      a === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  // meridians
+  for (let lon = 0; lon < 360; lon += 45) {
+    ctx.beginPath();
+    for (let a = -90; a <= 90; a += 10) {
+      const rad = a * Math.PI / 180, lonRad = lon * Math.PI / 180;
+      const p = project3D(SCENE_R * Math.cos(rad) * Math.sin(lonRad), SCENE_R * Math.sin(rad), -SCENE_R * Math.cos(rad) * Math.cos(lonRad));
+      a === -90 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+
+  // ground plane grid — floor reference at the sphere's south pole height,
+  // makes depth/scale readable instead of just a bare wireframe ball
+  ctx.strokeStyle = 'rgba(120,100,255,.12)'; ctx.lineWidth = 1;
+  const floorY = -SCENE_R, floorSpan = SCENE_R * 1.8, floorSteps = 6;
+  for (let i = 0; i <= floorSteps; i++) {
+    const t = -floorSpan + (2 * floorSpan * i) / floorSteps;
+    let p1 = project3D(t, floorY, -floorSpan), p2 = project3D(t, floorY, floorSpan);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    p1 = project3D(-floorSpan, floorY, t); p2 = project3D(floorSpan, floorY, t);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+
+  // listener at origin + front/left/right direction indicators
+  const origin = project3D(0, 0, 0);
+  const front  = project3D(0, 0, -SCENE_R * 1.35);
+  const rightP = project3D(SCENE_R * 1.35, 0, 0);
+  const leftP  = project3D(-SCENE_R * 1.35, 0, 0);
+  ctx.strokeStyle = 'rgba(159,111,245,.5)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(front.x, front.y); ctx.stroke();
+  ctx.fillStyle = 'rgba(159,111,245,.8)'; ctx.font = '9px Plus Jakarta Sans'; ctx.textAlign = 'center';
+  ctx.fillText('FRENTE', front.x, front.y - 6);
+  ctx.fillStyle = 'rgba(107,114,153,.7)';
+  ctx.fillText('R', rightP.x, rightP.y + 3);
+  ctx.fillText('L', leftP.x, leftP.y + 3);
+  ctx.fillStyle = 'rgba(232,234,245,.8)';
+  ctx.beginPath(); ctx.arc(origin.x, origin.y, 4, 0, Math.PI * 2); ctx.fill();
+
+  // planned path
+  const curve = loadedAutomation || baseMovementCurve;
+  if (curve && curve.length > 1) {
+    ctx.strokeStyle = 'rgba(159,111,245,.4)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    curve.forEach((s, i) => {
+      const sp = posToScene(s.az, s.el, s.dist);
+      const p = project3D(sp.x, sp.y, sp.z);
+      i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // current position marker — small dot with a subtle depth cue. The old
+  // version multiplied the FULL projection scale (which the whole sphere
+  // also uses, ~7-12x) by 6, giving a 40-70px "marker" that swallowed the
+  // scene. Using a small scene-space radius (0.5 units, same units SCENE_R
+  // is in) instead keeps it proportionate — a fraction of the sphere itself.
+  const sp = posToScene(pos.az, pos.el, pos.dist);
+  const p = project3D(sp.x, sp.y, sp.z);
+  const markerR = Math.max(3, Math.min(11, 0.5 * p.scale));
+  ctx.fillStyle = '#9F6FF5'; ctx.shadowColor = '#7C3AED'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.arc(p.x, p.y, markerR, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+}
+
+// ═══════════════════════════════════════════════
+//  JOYSTICK PANEL
+// ═══════════════════════════════════════════════
+let jCanvas, jCtx, jW, jH, jDragging = false;
+
+function initJoystick() {
+  jCanvas = document.getElementById('joystickCanvas');
+  if (!jCanvas) return;
+  jCtx = jCanvas.getContext('2d');
+  jW = jCanvas.offsetWidth;
+  jH = jCanvas.offsetHeight;
+  jCanvas.width  = jW * window.devicePixelRatio;
+  jCanvas.height = jH * window.devicePixelRatio;
+  jCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  drawJoystick();
+
+  jCanvas.addEventListener('mousedown',  jStart);
+  jCanvas.addEventListener('touchstart', jStart, { passive: true });
+  jCanvas.addEventListener('mousemove',  jMove);
+  jCanvas.addEventListener('touchmove',  jMove, { passive: true });
+  jCanvas.addEventListener('mouseup',    () => jDragging = false);
+  jCanvas.addEventListener('touchend',   () => jDragging = false);
+}
+
+function jStart(e) {
+  jDragging = true;
+  jMove(e);
+}
+
+function jMove(e) {
+  if (!jDragging) return;
+  const rect = jCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const nx = (clientX - rect.left) / rect.width;   // 0–1
+  const ny = (clientY - rect.top)  / rect.height;
+  pos.az = (nx * 360) - 180;  // -180 to +180
+  pos.el = ((1 - ny) * 180) - 90; // -90 to +90
+  applyPosition();
+  drawJoystick();
+}
+
+function drawJoystick() {
+  if (!jCtx) return;
+  jCtx.clearRect(0,0,jW,jH);
+  // Grid lines
+  jCtx.strokeStyle = 'rgba(120,100,255,.12)';
+  jCtx.lineWidth = 1;
+  for (let i=1;i<4;i++) {
+    jCtx.beginPath(); jCtx.moveTo(jW*i/4,0); jCtx.lineTo(jW*i/4,jH); jCtx.stroke();
+    jCtx.beginPath(); jCtx.moveTo(0,jH*i/4); jCtx.lineTo(jW,jH*i/4); jCtx.stroke();
+  }
+  // Center lines
+  jCtx.strokeStyle = 'rgba(120,100,255,.25)';
+  jCtx.lineWidth = 1;
+  jCtx.beginPath(); jCtx.moveTo(jW/2,0); jCtx.lineTo(jW/2,jH); jCtx.stroke();
+  jCtx.beginPath(); jCtx.moveTo(0,jH/2); jCtx.lineTo(jW,jH/2); jCtx.stroke();
+  // Axis labels
+  jCtx.fillStyle = 'rgba(107,114,153,.6)';
+  jCtx.font = '9px Plus Jakarta Sans';
+  jCtx.textAlign = 'center';
+  jCtx.fillText('−180°', 14, jH/2-4);
+  jCtx.fillText('+180°', jW-14, jH/2-4);
+  jCtx.fillText('+90°',  jW/2, 10);
+  jCtx.fillText('−90°',  jW/2, jH-4);
+  // Dot position
+  const nx = (pos.az + 180) / 360;
+  const ny = 1 - (pos.el + 90) / 180;
+  const dx = nx * jW, dy = ny * jH;
+  // Crosshair lines
+  jCtx.strokeStyle = 'rgba(159,111,245,.3)';
+  jCtx.lineWidth = 1;
+  jCtx.setLineDash([3,4]);
+  jCtx.beginPath(); jCtx.moveTo(dx,0); jCtx.lineTo(dx,jH); jCtx.stroke();
+  jCtx.beginPath(); jCtx.moveTo(0,dy); jCtx.lineTo(jW,dy); jCtx.stroke();
+  jCtx.setLineDash([]);
+  // Glow
+  const grad = jCtx.createRadialGradient(dx,dy,0,dx,dy,20);
+  grad.addColorStop(0,'rgba(124,58,237,.4)');
+  grad.addColorStop(1,'rgba(124,58,237,0)');
+  jCtx.fillStyle = grad;
+  jCtx.beginPath(); jCtx.arc(dx,dy,20,0,Math.PI*2); jCtx.fill();
+  // Dot
+  jCtx.fillStyle = '#9F6FF5';
+  jCtx.shadowColor = '#7C3AED';
+  jCtx.shadowBlur = 8;
+  jCtx.beginPath(); jCtx.arc(dx,dy,7,0,Math.PI*2); jCtx.fill();
+  jCtx.shadowBlur = 0;
+}
+
+function updateJoystickDot() {
+  drawJoystick();
+}
+
+// ═══════════════════════════════════════════════
+//  DIST DRAG (joystick panel)
+// ═══════════════════════════════════════════════
+function initDistDrag() {
+  const track = document.getElementById('distTrack');
+  if (!track) return;
+  let dragging = false;
+  function setFromY(clientY) {
+    const rect = track.getBoundingClientRect();
+    const ny = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    pos.dist = 0.5 + ny * 19.5; // 0.5–20
+    applyPosition();
+    updateDistThumb();
+  }
+  track.addEventListener('mousedown',  e => { dragging=true; setFromY(e.clientY); });
+  track.addEventListener('touchstart', e => { dragging=true; setFromY(e.touches[0].clientY); }, {passive:true});
+  window.addEventListener('mousemove',  e => { if (dragging) setFromY(e.clientY); });
+  window.addEventListener('touchmove',  e => { if (dragging) setFromY(e.touches[0].clientY); }, {passive:true});
+  window.addEventListener('mouseup',   () => dragging=false);
+  window.addEventListener('touchend',  () => dragging=false);
+}
+
+function updateDistThumb() {
+  const thumb = document.getElementById('distThumb');
+  const val   = document.getElementById('distVal');
+  if (!thumb) return;
+  const pct = (pos.dist - 0.5) / 19.5; // 0–1
+  thumb.style.bottom = (pct * 100) + '%';
+  if (val) val.textContent = pos.dist.toFixed(1) + 'm';
+}
+
+// ═══════════════════════════════════════════════
+//  ORBIT PANEL
+// ═══════════════════════════════════════════════
+function toggleOrbit() {
+  orbitActive = !orbitActive;
+  const sw     = document.getElementById('orbitSwitch');
+  const status = document.getElementById('orbitStatus');
+  sw.classList.toggle('on', orbitActive);
+  status.textContent = orbitActive ? 'Ligada' : 'Desligada';
+  if (orbitActive) startOrbit(); else stopOrbit();
+}
+
+function startOrbit() {
+  if (orbitRaf) cancelAnimationFrame(orbitRaf);
+  let last = null;
+  function step(ts) {
+    if (!orbitActive) return;
+    if (last) {
+      const dt = (ts - last) / 1000;
+      const speed = parseFloat(document.getElementById('orbitSpeed').value);
+      orbitAngle += speed * dt * 80; // degrees/sec
+      let az = orbitAngle % 360;
+      if (az > 180) az -= 360;      // normalize to -180..180, same convention as sliders/joystick
+      pos.az = az;
+
+      // Elevation/distance now actually orbit too, instead of sitting static
+      // at the slider value: elevation swings ±slider around 0 in sync with
+      // azimuth, distance breathes between 1m and the slider value 90° out
+      // of phase (cosine vs. sine) — traces an elliptical/corkscrew path
+      // rather than a flat ring.
+      const elevAmp = parseFloat(document.getElementById('orbitElev').value);
+      const distMax = parseFloat(document.getElementById('orbitDist').value);
+      const distMin = 1;
+      const rad = orbitAngle * Math.PI / 180;
+      pos.el   = elevAmp * Math.sin(rad);
+      pos.dist = distMin + (distMax - distMin) * (0.5 + 0.5 * Math.cos(rad));
+
+      applyPosition();
+    }
+    last = ts;
+    orbitRaf = requestAnimationFrame(step);
+  }
+  orbitRaf = requestAnimationFrame(step);
+}
+
+function stopOrbit() {
+  if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = null; }
+}
+
+// ═══════════════════════════════════════════════
+//  VISUALIZER
+// ═══════════════════════════════════════════════
+function startViz() {
+  const canvas = document.getElementById('vizCanvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = canvas.offsetWidth  * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    ctx.clearRect(0,0,W,H);
+    if (!analyserNode) { drawIdle(ctx,W,H); return; }
+    const data = new Uint8Array(analyserNode.frequencyBinCount);
+    analyserNode.getByteFrequencyData(data);
+    const bars = data.length, bw = (W/bars) - 1;
+    for (let i=0;i<bars;i++) {
+      const v = data[i]/255, h = v*H*0.9, x = i*(bw+1);
+      const hue  = is3D ? 270 + v*40 : 250;
+      const sat  = is3D ? 70 + v*30  : 50;
+      const lig  = 45 + v*25;
+      ctx.fillStyle = `hsla(${hue},${sat}%,${lig}%,${0.4+v*0.6})`;
+      ctx.beginPath(); ctx.roundRect(x, H-h, bw, h, [2,2,0,0]); ctx.fill();
+    }
+    if (is3D) {
+      const g = ctx.createLinearGradient(0,0,W,0);
+      g.addColorStop(0,'rgba(124,58,237,0)');
+      g.addColorStop(.5,'rgba(159,111,245,0.04)');
+      g.addColorStop(1,'rgba(124,58,237,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    }
+  }
+
+  function drawIdle(ctx,W,H) {
+    ctx.strokeStyle='rgba(120,100,255,0.2)'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    for (let x=0;x<W;x++) {
+      const y = H/2 + Math.sin(x*0.05+Date.now()*0.002)*6;
+      x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  draw();
+}
+
+// ═══════════════════════════════════════════════
+//  SHARE LINK
+// ═══════════════════════════════════════════════
+function shareLink() {
+  const hash = btoa(trackFileName+'-'+Date.now()).replace(/=/g,'').substring(0,12);
+  const url  = window.location.origin + window.location.pathname + '?t=' + hash;
+  navigator.clipboard.writeText(url).catch(()=>{});
+  const toast = document.getElementById('shareToast');
+  toast.classList.add('visible');
+  setTimeout(()=>toast.classList.remove('visible'), 2800);
+  try { dataLayer.push({ event: 'share_link' }); } catch(e){}
+}
+
+// ═══════════════════════════════════════════════
+//  CTA
+// ═══════════════════════════════════════════════
+function goCta() {
+  const scores = { clube:94, festival:97, studio:89, headphone:91 };
+  document.getElementById('ctaScore').textContent = scores[currentPreset]||92;
+  goScreen('s-cta');
+  try { dataLayer.push({ event: 'cta_parceria' }); } catch(e){}
+}
+
+function openWhatsapp() {
+  const nome   = document.getElementById('fNome').value.trim();
+  const email  = document.getElementById('fEmail').value.trim();
+  const estilo = document.getElementById('fEstilo').value;
+  const score  = document.getElementById('ctaScore').textContent;
+  const msg = encodeURIComponent(
+    `Olá, time FNW! 👋\n\nAcabei de testar o conversor binaural e minha track marcou *${score}* no score.\n\n`+
+    `🎧 *Nome artístico:* ${nome||'—'}\n🎵 *Estilo:* ${estilo||'—'}\n📧 *E-mail:* ${email||'—'}\n\n`+
+    `Quero saber mais sobre distribuição no FNW 3D Audio!`
+  );
+  window.open('https://wa.me/5511999999999?text='+msg,'_blank');
+}
+
+// ═══════════════════════════════════════════════
+//  MISC
+// ═══════════════════════════════════════════════
+window.addEventListener('resize', () => {
+  const c = document.getElementById('vizCanvas');
+  if (!c) return;
+  c.width  = c.offsetWidth  * window.devicePixelRatio;
+  c.height = c.offsetHeight * window.devicePixelRatio;
+  const ctx2 = c.getContext('2d');
+  ctx2.scale(window.devicePixelRatio, window.devicePixelRatio);
+  if (jCanvas) initJoystick();
+  if (radarCtx) initRadar();
+  if (elevCtx) initElevation();
+  if (canvas3DCtx) init3D();
+});
+</script>
+</body>
+</html>
