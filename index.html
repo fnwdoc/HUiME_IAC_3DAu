@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FNW 3D Audio — Conversor Binaural 3D</title>
+<title>HUiME — Space & Sound for Human Connection</title>
 <!-- GTM: GTM-XXXXXXX -->
 <!-- Meta Pixel: XXXXXXXXXXXXXXXX -->
 <!-- GA4: G-XXXXXXXXXX -->
@@ -13,16 +13,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
   :root {
-    --bg:       #06081a;
-    --card:     #0d1130;
-    --elevated: #121840;
-    --purple:   #7C3AED;
-    --purple2:  #9F6FF5;
-    --border:   rgba(120,100,255,.15);
-    --text:     #e8eaf5;
-    --muted:    #6b7299;
-    --glow:     rgba(124,58,237,.35);
-    --glow2:    rgba(159,111,245,.2);
+    --bg:       #050711;
+    --card:     #0b0f22;
+    --elevated: #111733;
+    --purple:   #00e5ff;
+    --purple2:  #ff2a85;
+    --amber:    #ffb800;
+    --border:   rgba(0,229,255,.18);
+    --text:     #f0f4ff;
+    --muted:    #7a86a8;
+    --glow:     rgba(0,229,255,.32);
+    --glow2:    rgba(255,42,133,.25);
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -34,8 +35,12 @@
   body::before{
     content:'';position:fixed;inset:0;z-index:0;
     background:
-      radial-gradient(ellipse 70% 60% at 15% 20%,rgba(124,58,237,.18) 0%,transparent 60%),
-      radial-gradient(ellipse 50% 50% at 85% 75%,rgba(159,111,245,.12) 0%,transparent 55%);
+      radial-gradient(ellipse 70% 60% at 15% 20%,rgba(0,229,255,.14) 0%,transparent 60%),
+      radial-gradient(ellipse 55% 55% at 85% 75%,rgba(255,42,133,.14) 0%,transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 90%,rgba(255,184,0,.08) 0%,transparent 55%),
+      linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
+    background-size:100% 100%,100% 100%,100% 100%,48px 48px,48px 48px;
     pointer-events:none;
   }
   body::after{
@@ -67,9 +72,24 @@
 
   /* ── SCREEN 1 UPLOAD ── */
   #s-upload{padding-top:60px;text-align:center}
-  .headline{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:800;line-height:1.15;letter-spacing:-.03em;margin-bottom:14px}
-  .headline span{background:linear-gradient(135deg,var(--purple2),#c084fc,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .sub{font-size:.95rem;color:var(--muted);font-weight:400;margin-bottom:48px;line-height:1.6}
+  .headline{font-size:clamp(1.4rem,4.2vw,2.05rem);font-weight:800;line-height:1.18;letter-spacing:-.03em;margin-bottom:18px}
+  .headline span{background:linear-gradient(135deg,#00e5ff,#ff2a85,#ffb800);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:.95rem;color:var(--muted);font-weight:400;margin-bottom:28px;line-height:1.6}
+  .how-it-works{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 auto 32px;text-align:center}
+  .how-step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 8px;display:flex;align-items:center;justify-content:center;transition:border-color .2s,box-shadow .2s}
+  .how-step:hover{border-color:var(--purple);box-shadow:0 0 18px var(--glow)}
+  .how-select{width:100%;background:transparent;border:none;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;text-align:center;padding:8px 4px;cursor:pointer;outline:none}
+  .how-select option{background:var(--card);color:var(--text)}
+  .space-lead-box{display:none;background:var(--card);border:1px solid var(--purple);border-radius:16px;padding:20px;margin:0 auto 28px;text-align:left;box-shadow:0 0 28px var(--glow)}
+  .space-lead-box.active{display:block}
+  .space-lead-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:6px}
+  .space-lead-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:14px}
+  .space-lead-form{display:flex;gap:8px;flex-wrap:wrap}
+  .space-lead-input{flex:1;min-width:160px;background:var(--elevated);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;outline:none}
+  .space-lead-input:focus{border-color:var(--purple)}
+  .space-lead-btn{background:linear-gradient(135deg,#00e5ff,#ff2a85);border:none;border-radius:10px;padding:10px 18px;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+  .how-step-desc{font-size:.75rem;color:var(--muted);line-height:1.4}
+  @media(max-width:560px){.how-it-works{grid-template-columns:1fr}}
   .drop-zone{
     border:2px dashed var(--border);border-radius:20px;padding:52px 32px;
     background:var(--card);cursor:pointer;
@@ -94,7 +114,7 @@
   .fmt-tag{font-size:.7rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted)}
   .btn-convert{
     margin-top:28px;width:100%;padding:18px;border:none;border-radius:14px;
-    background:linear-gradient(135deg,var(--purple),#5B21B6);color:#fff;
+    background:linear-gradient(135deg,#00e5ff,#ff2a85);color:#fff;
     font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.02em;
     cursor:pointer;transition:opacity .2s,box-shadow .2s,transform .15s;
     box-shadow:0 8px 32px var(--glow);display:none;
@@ -382,15 +402,117 @@
           <circle cx="18" cy="18" r="3" fill="url(#lg)"/>
         </svg>
       </div>
-      <span class="logo-name">FNW 3D Audio</span>
+      <span class="logo-name">HUiME</span>
     </div>
-    <span class="logo-tag">Binaural 3D · <span id="appVersion">v0.0</span></span>
+    <span class="logo-tag">SPACE &amp; SOUND FOR HUMAN CONNECTION. · <span id="appVersion">v0.0</span></span>
   </header>
 
   <!-- ══ SCREEN 1 — UPLOAD ══ -->
   <div id="s-upload" class="screen active">
-    <p class="headline">Sua track em <span>3D Binaural.</span><br/>Ouça a diferença agora.</p>
-    <p class="sub">Upload de qualquer faixa estéreo.<br/>Convertemos automaticamente — sem retrabalho.</p>
+    <p class="headline"><span>Immersion and Sound Experiences</span> for Connected Humans. .</p>
+    <p class="sub" style="margin-bottom:20px;font-weight:600;color:var(--text);">How it works:</p>
+    <div class="how-it-works">
+      <div class="how-step">
+        <select id="howSoundSelect" class="how-select" aria-label="Choose your sound">
+          <option value="">1. Choose your sound ▾</option>
+          <option value="device">Upload from device</option>
+          <option value="tab">Capture browser tab audio</option>
+          <option value="mic">Capture live mic / line-in</option>
+        </select>
+      </div>
+      <div class="how-step">
+        <select id="howSpaceSelect" class="how-select" aria-label="Choose your space">
+          <option value="">2. Choose your space ▾</option>
+          <option value="user">User (Listener)</option>
+          <option value="artist">Artist (Creator)</option>
+          <option value="engineers">Engineers (Pro)</option>
+          <option value="studios">Studios &amp; Labels</option>
+        </select>
+      </div>
+      <div class="how-step">
+        <select id="howConnectionSelect" class="how-select" aria-label="Choose your connection">
+          <option value="">3. Choose your connection ▾</option>
+          <option value="instagram">Instagram</option>
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+          <option value="download">Direct Download</option>
+        </select>
+      </div>
+    </div>
+    <div id="spaceLeadBox" class="space-lead-box">
+      <div id="spaceLeadTitle" class="space-lead-title"></div>
+      <div id="spaceLeadDesc" class="space-lead-desc"></div>
+      <form id="spaceLeadForm" class="space-lead-form">
+        <input type="text" id="leadName" class="space-lead-input" placeholder="Your name" required/>
+        <input type="text" id="leadContact" class="space-lead-input" placeholder="Email or @Instagram" required/>
+        <button type="submit" class="space-lead-btn">Continue →</button>
+      </form>
+    </div>
+    <script>
+      document.getElementById('howSoundSelect').addEventListener('change', function(e) {
+        const v = e.target.value;
+        if (v === 'device') {
+          document.getElementById('fileInput').click();
+        } else if (v === 'tab') {
+          if (typeof startLiveCapture === 'function') startLiveCapture();
+        } else if (v === 'mic') {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ audio: true })
+              .then(() => alert('Microfone/Line-in conectado!'))
+              .catch(() => alert('Permissão de microfone negada ou indisponível.'));
+          }
+        }
+        e.target.value = '';
+      });
+      const spaceMessages = {
+        user: {
+          title: 'Welcome, Listener — Feel Sound in 3D.',
+          desc: 'Drop any stereo track below and experience spatial immersion with headphones. Leave your contact to unlock early updates:'
+        },
+        artist: {
+          title: 'Welcome, Artist — Put Your Audience Inside Your Music.',
+          desc: 'Transform your tracks and live sets into 3D immersive experiences for YouTube, Instagram & clubs. Register to connect:'
+        },
+        engineers: {
+          title: 'Welcome, Audio Engineer — Pro Spatial Processing.',
+          desc: 'Access pro 3D binaural parameters and join the HUiME engineering network. Register to continue:'
+        },
+        studios: {
+          title: 'Welcome, Studios & Labels — Connect Your Roster.',
+          desc: 'Bring immersive 3D audio production to your artists and releases. Leave your contact and our team will reach out:'
+        }
+      };
+      document.getElementById('howSpaceSelect').addEventListener('change', function(e) {
+        const val = e.target.value;
+        window.huimeSpaceLevel = val;
+        const box = document.getElementById('spaceLeadBox');
+        if (val && spaceMessages[val]) {
+          document.getElementById('spaceLeadTitle').textContent = spaceMessages[val].title;
+          document.getElementById('spaceLeadDesc').textContent = spaceMessages[val].desc;
+          box.classList.add('active');
+        } else {
+          box.classList.remove('active');
+        }
+      });
+      document.getElementById('spaceLeadForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const lead = {
+          space: window.huimeSpaceLevel || 'user',
+          name: document.getElementById('leadName').value.trim(),
+          contact: document.getElementById('leadContact').value.trim(),
+          ts: new Date().toISOString()
+        };
+        const leads = JSON.parse(localStorage.getItem('huime_leads') || '[]');
+        leads.push(lead);
+        localStorage.setItem('huime_leads', JSON.stringify(leads));
+        document.getElementById('spaceLeadBox').innerHTML =
+          '<div class="space-lead-title">Welcome to HUiME, ' + lead.name + '!</div>' +
+          '<div class="space-lead-desc" style="margin-bottom:0">Your spot is registered. Drop your track below or choose your sound above to start.</div>';
+      });
+      document.getElementById('howConnectionSelect').addEventListener('change', function(e) {
+        window.huimeConnectionTarget = e.target.value;
+      });
+</script>
     <div class="drop-zone" id="dropZone">
       <input type="file" id="fileInput" accept=".mp3,.wav,.flac,audio/*"/>
       <div class="drop-icon">
@@ -438,7 +560,7 @@
       </div>
       <div style="flex:1;min-width:0">
         <p class="track-name" id="trackName">—</p>
-        <p class="track-meta">Estéreo → 3D Binaural · FNW 3D Audio</p>
+        <p class="track-meta">Estéreo → 3D Binaural · HUiME</p>
       </div>
       <span class="norm-badge" id="normBadge">
         <svg viewBox="0 0 12 12"><polyline points="1,9 4,4 7,7 10,2"/></svg>
@@ -457,6 +579,10 @@
       <div class="ab-slider" id="abSlider"></div>
       <button class="ab-btn active" id="btnStereo" onclick="setMode('stereo')">🔊 Estéreo <span class="ab-badge">A</span></button>
       <button class="ab-btn" id="btn3d" onclick="setMode('3d')">🎧 3D Binaural <span class="ab-badge">B</span></button>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+      <button id="btnMonoA" onclick="monoA=!monoA;this.style.background=monoA?'var(--cyan)':'var(--surface2)';this.style.color=monoA?'#06081a':'var(--muted)';applyMonoState();" style="flex:1;max-width:160px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:.7rem;font-weight:700;cursor:pointer;">Mono A (Estéreo)</button>
+      <button id="btnMonoB" onclick="monoB=!monoB;this.style.background=monoB?'var(--cyan)':'var(--surface2)';this.style.color=monoB?'#06081a':'var(--muted)';applyMonoState();" style="flex:1;max-width:160px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:.7rem;font-weight:700;cursor:pointer;">Mono B (3D)</button>
     </div>
 
     <p class="headphone-hint">
@@ -498,7 +624,7 @@
       </div>
       <div class="vol-row">
         <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <input type="range" class="thin" id="volBar" min="0" max="1" step="0.01" value="0.8"/>
+        <input type="range" class="thin" id="volBar" min="0" max="4" step="0.01" value="0.8"/>
       </div>
       <div class="slider-group" style="margin-top:14px;">
         <div class="slider-row">
@@ -572,18 +698,24 @@
           </div>
           <div class="orbit-row">
             <span class="orbit-lbl">Elevação</span>
-            <input type="range" id="orbitElev" min="-60" max="60" value="0" oninput="document.getElementById('orbitElevVal').textContent=this.value+'°'"/>
+            <input type="range" id="orbitElev" min="-60" max="60" value="0" oninput="const v=parseFloat(this.value);document.getElementById('orbitElevVal').textContent=v+'°';if(!document.getElementById('orbitModEl')?.checked){pos.el=v;applyPosition();}"/>
             <span class="orbit-val" id="orbitElevVal">0°</span>
           </div>
           <div class="orbit-row">
             <span class="orbit-lbl">Distância</span>
-            <input type="range" id="orbitDist" min="1" max="20" step="0.5" value="5" oninput="document.getElementById('orbitDistVal').textContent=parseFloat(this.value).toFixed(1)+'m'"/>
+            <input type="range" id="orbitDist" min="1" max="20" step="0.5" value="5" oninput="const v=parseFloat(this.value);document.getElementById('orbitDistVal').textContent=v.toFixed(1)+'m';if(!document.getElementById('orbitModDist')?.checked){pos.dist=v;applyPosition();}"/>
             <span class="orbit-val" id="orbitDistVal">5.0m</span>
           </div>
           <div class="orbit-toggle" onclick="toggleOrbit()">
             <div class="toggle-switch" id="orbitSwitch"><div class="toggle-knob"></div></div>
             <span class="toggle-label">Órbita automática</span>
             <span class="toggle-sub" id="orbitStatus">Desligada</span>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px;font-size:.72rem;color:var(--muted);align-items:center;flex-wrap:wrap;">
+            <span>Modular na órbita:</span>
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="orbitModAz" checked> Azimute</label>
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="orbitModEl" checked> Elevação</label>
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="orbitModDist"> Distância</label>
           </div>
         </div>
       </div>
@@ -604,6 +736,65 @@
         </div>
         <p style="font-size:.68rem;color:var(--muted);margin-top:8px;line-height:1.4;" id="outputHint">HRTF binaural ativo — ideal para fone de ouvido.</p>
         <p style="font-size:.68rem;color:var(--purple2);font-weight:700;margin-top:4px;min-height:1.2em;" id="phaseStatus"></p>
+        <div class="orbit-toggle-row" style="margin-top:8px;">
+          <label class="toggle-wrap" title="Quando ligado, a distância reduz o volume (bom para efeitos sonoros). Desligado mantém o volume estável para música.">
+            <input type="checkbox" id="distAttenToggle" checked onchange="toggleDistAtten(this.checked)">
+            <span class="toggle-slider"></span>
+            <span class="toggle-lbl">Distância afeta volume (efeitos)</span>
+          </label>
+          <span class="orbit-status" id="distAttenStatus">Ligada</span>
+        </div>
+        <div class="orbit-toggle-row" style="margin-top:6px;">
+          <label class="toggle-wrap" title="Quando ligado, fontes mais distantes ficam mais estreitas (menos largura estéreo), simulando afastamento real.">
+            <input type="checkbox" id="distWidthToggle" checked onchange="toggleDistWidth(this.checked)">
+            <span class="toggle-slider"></span>
+            <span class="toggle-lbl">Distância afeta largura</span>
+          </label>
+          <span class="orbit-status" id="distWidthStatus">Ligada</span>
+        </div>
+        <div class="orbit-row" style="margin-top:8px;">
+          <span class="orbit-lbl">Ambiência (Wet)</span>
+          <input type="range" id="ambienceWet" min="0" max="100" step="5" value="45" oninput="ambienceWetMax=parseFloat(this.value)/100;document.getElementById('ambienceWetVal').textContent=this.value+'%';updateNormGain();updateDistanceFilter();"/>
+          <span class="orbit-val" id="ambienceWetVal">45%</span>
+        </div>
+        <div class="orbit-row" style="margin-top:4px;">
+          <span class="orbit-lbl">Rev Time</span>
+          <input type="range" id="revTime" min="0.4" max="4.5" step="0.1" value="0.4" oninput="revTimeSec=parseFloat(this.value);document.getElementById('revTimeVal').textContent=revTimeSec.toFixed(1)+'s';rebuildReverbIR();"/>
+          <span class="orbit-val" id="revTimeVal">0.4s</span>
+        </div>
+        <div class="orbit-row" style="margin-top:4px;">
+          <span class="orbit-lbl">Pre-delay</span>
+          <input type="range" id="revPreDelay" min="0" max="120" step="2" value="40" oninput="revPreDelayMs=parseFloat(this.value);document.getElementById('revPreDelayVal').textContent=revPreDelayMs+'ms';if(distReverbPreDelay&&audioCtx)distReverbPreDelay.delayTime.linearRampToValueAtTime(revPreDelayMs/1000,audioCtx.currentTime+0.05);"/>
+          <span class="orbit-val" id="revPreDelayVal">40ms</span>
+        </div>
+        <div class="orbit-row" style="margin-top:4px;">
+          <span class="orbit-lbl">Roll-off</span>
+          <input type="range" id="revRolloff" min="1500" max="18000" step="250" value="2000" oninput="revRolloffHz=parseFloat(this.value);document.getElementById('revRolloffVal').textContent=(revRolloffHz>=1000?(revRolloffHz/1000).toFixed(1)+'k':revRolloffHz)+'Hz';if(distReverbDamp&&audioCtx)distReverbDamp.frequency.linearRampToValueAtTime(revRolloffHz,audioCtx.currentTime+0.05);"/>
+          <span class="orbit-val" id="revRolloffVal">2.0kHz</span>
+        </div>
+        <div class="orbit-row" style="margin-top:4px;">
+          <span class="orbit-lbl">Rev Gain</span>
+          <input type="range" id="revGain" min="0.5" max="3.5" step="0.1" value="3.5" oninput="revGainMult=parseFloat(this.value);document.getElementById('revGainVal').textContent=revGainMult.toFixed(1)+'×';updateDistanceFilter();"/>
+          <span class="orbit-val" id="revGainVal">3.5×</span>
+        </div>
+        <div class="orbit-row" style="margin-top:4px;">
+          <span class="orbit-lbl">Comp. Graves</span>
+          <input type="range" id="bassComp" min="0" max="9" step="0.5" value="3" oninput="bassCompDb=parseFloat(this.value);document.getElementById('bassCompVal').textContent='+'+bassCompDb.toFixed(1)+'dB';applyBassComp();"/>
+          <span class="orbit-val" id="bassCompVal">+3.0dB</span>
+        </div>
+        <div class="orbit-toggle-row" style="margin-top:6px;">
+          <label class="toggle-wrap" title="Desligado: o reverb acompanha a posição 3D da fonte. Ligado: o reverb fica fixo na sala (como câmera/microfone ambiente) enquanto a fonte se move.">
+            <input type="checkbox" id="revFixedRoomToggle" checked onchange="toggleRevFixedRoom(this.checked)">
+            <span class="toggle-slider"></span>
+            <span class="toggle-lbl">Reverb fixo na sala (fora do 3D)</span>
+          </label>
+          <span class="orbit-status" id="revFixedRoomStatus">Na sala</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;font-size:.72rem;color:var(--muted);align-items:center;">
+          <span>Range Distância:</span>
+          <label style="display:flex;align-items:center;gap:4px;">Mín <input type="number" id="distMinInput" min="0.5" max="19" step="0.5" value="1" style="width:52px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:2px 4px;font-size:.72rem;" oninput="distMinM=Math.max(0.5,parseFloat(this.value)||1);syncDistBounds();"/>m</label>
+          <label style="display:flex;align-items:center;gap:4px;">Máx <input type="number" id="distMaxInput" min="2" max="30" step="0.5" value="20" style="width:52px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:2px 4px;font-size:.72rem;" oninput="distMaxM=Math.max(distMinM+0.5,parseFloat(this.value)||20);syncDistBounds();"/>m</label>
+        </div>
       </div>
 
       <!-- Teste ITU-R BS.775 -->
@@ -620,6 +811,15 @@
       <!-- Salvar / Carregar Configurações -->
       <div style="margin-top:14px;">
         <p class="section-label" style="margin-bottom:8px;">Configurações</p>
+        <div style="margin-bottom:8px;">
+          <select id="profileSelect" onchange="applyUserProfile(this.value)" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:.78rem;cursor:pointer;">
+            <option value="init" selected>⭐ Init (Meu Padrão)</option>
+            <option value="clube">🎛️ Clube (55% Wet)</option>
+            <option value="festival">🎪 Festival (75% Wet)</option>
+            <option value="studio">🎙️ Estúdio (15% Wet)</option>
+            <option value="headphone">🎧 Fone (25% Wet)</option>
+          </select>
+        </div>
         <div style="display:flex;gap:8px;">
           <button class="btn-share" style="flex:1;margin-bottom:0;" onclick="saveSettings()">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -664,7 +864,7 @@
     </button>
     <button class="btn-cta" onclick="goCta()">
       <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l.9-.9a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 17z"/></svg>
-      Quero Distribuir no FNW 3D Audio
+      Quero Distribuir no HUiME
     </button>
 
   </div><!-- /s-player -->
@@ -674,7 +874,7 @@
     <div class="cta-header">
       <div class="cta-score-wrap">
         <span class="cta-score" id="ctaScore">92</span>
-        <span class="cta-score-label">Potencial<br/>FNW 3D Audio</span>
+        <span class="cta-score-label">Potencial<br/>HUiME</span>
       </div>
       <p class="cta-tagline">Sua track tem tudo para dominar o 3D.</p>
       <p class="cta-sub">Entre para a rede FNW e distribua com espacialização binaural.</p>
@@ -707,20 +907,44 @@
 <div id="automationDrawer" style="position:fixed;top:0;right:0;width:min(400px,92vw);height:100vh;background:var(--bg);z-index:95;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:20px;border-left:1px solid var(--border);box-shadow:-12px 0 48px rgba(0,0,0,.45);">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
     <span class="move-card-title">Movimento &amp; Automação</span>
-    <button class="ctrl-btn" onclick="toggleDrawer(false)" style="padding:6px;">
-      <svg viewBox="0 0 24 24" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button class="ctrl-btn" id="btnExpandDrawer" onclick="const d=document.getElementById('automationDrawer');const exp=d.dataset.expanded!=='1';d.dataset.expanded=exp?'1':'0';d.style.width=exp?'min(820px,96vw)':'min(400px,92vw)';this.textContent=exp?'⛶ Reduzir':'⛶ Ampliar';if(typeof applyPosition==='function')applyPosition();" style="padding:4px 10px;font-size:.7rem;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);">⛶ Ampliar</button>
+      <button class="ctrl-btn" onclick="toggleDrawer(false)" style="padding:6px;">
+        <svg viewBox="0 0 24 24" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
   </div>
 
   <!-- Radar (topo) + Elevação (perfil), lado a lado -->
   <div style="display:flex;gap:10px;margin-bottom:6px;">
-    <div style="flex:1;text-align:center;min-width:0;">
+    <div id="radarWrap" style="flex:1;text-align:center;min-width:0;">
       <canvas id="radarCanvas" tabindex="0" style="width:100%;aspect-ratio:1;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:crosshair;touch-action:none;outline:none;"></canvas>
-      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;">Radar (topo) — az + dist</p>
+      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>Radar (topo) — az + dist</span>
+        <button onclick="const r=document.getElementById('radarWrap'),e=document.getElementById('elevWrap');const solo=e.style.display!=='none';e.style.display=solo?'none':'';this.textContent=solo?'⛶ Reduzir':'⛶';if(typeof applyPosition==='function')applyPosition();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:1px 5px;font-size:.6rem;cursor:pointer;">⛶</button>
+      </p>
     </div>
-    <div style="flex:1;text-align:center;min-width:0;">
+    <div id="elevWrap" style="flex:1;text-align:center;min-width:0;">
       <canvas id="elevCanvas" tabindex="0" style="width:100%;aspect-ratio:1;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:crosshair;touch-action:none;outline:none;"></canvas>
-      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;">Perfil — elev. + dist</p>
+      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>Perfil — elev. + dist</span>
+        <button onclick="const r=document.getElementById('radarWrap'),e=document.getElementById('elevWrap');const solo=r.style.display!=='none';r.style.display=solo?'none':'';this.textContent=solo?'⛶ Reduzir':'⛶';if(typeof applyPosition==='function')applyPosition();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:1px 5px;font-size:.6rem;cursor:pointer;">⛶</button>
+      </p>
+    </div>
+  </div>
+  <!-- Câmera 3D (perspectiva câmera ↔ objeto sonoro) -->
+  <div id="cam3dWrap" style="margin-bottom:8px;text-align:center;">
+    <canvas id="cam3dCanvas" tabindex="0" style="width:100%;height:190px;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:grab;touch-action:none;outline:none;"></canvas>
+    <p style="font-size:.6rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;">
+      <span>🎥 Palco 3D (Listener fixo) — arraste · scroll: dist · Ctrl+scroll: zoom</span>
+      <button onclick="cam3dZoom=Math.min(10,cam3dZoom+0.5);if(typeof drawCam3D==='function')drawCam3D();" title="Aproximar câmera" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:1px 6px;font-size:.6rem;cursor:pointer;">+</button>
+      <button onclick="cam3dZoom=Math.max(0.5,cam3dZoom-0.5);if(typeof drawCam3D==='function')drawCam3D();" title="Afastar câmera" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:1px 6px;font-size:.6rem;cursor:pointer;">−</button>
+      <button onclick="const c=document.getElementById('cam3dCanvas');const big=c.style.height==='360px';c.style.height=big?'190px':'360px';this.textContent=big?'⛶':'⛶ Reduzir';if(typeof drawCam3D==='function')drawCam3D();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:1px 5px;font-size:.6rem;cursor:pointer;">⛶</button>
+    </p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-size:.6rem;color:var(--muted);">
+      <span>Pulso áudio:</span>
+      <input type="range" id="cam3dPulse" min="0" max="100" step="5" value="60" style="width:90px;" oninput="cam3dPulseAmt=parseFloat(this.value)/100;document.getElementById('cam3dPulseVal').textContent=this.value+'%';"/>
+      <span id="cam3dPulseVal">60%</span>
     </div>
   </div>
   <p style="font-size:.6rem;color:var(--muted);margin-bottom:14px;">Arraste em qualquer um dos dois · ↑↓ do teclado = elevação</p>
@@ -803,9 +1027,9 @@
 //  VERSION — bump on every change so we can confirm
 //  which build is loaded in the browser.
 // ═══════════════════════════════════════════════
-const APP_VERSION = 'v1.27.1';
+const APP_VERSION = 'v1.32.2';
 document.getElementById('appVersion').textContent = APP_VERSION;
-console.log('[FNW 3D Audio]', APP_VERSION);
+console.log('[HUiME]', APP_VERSION);
 
 // ═══════════════════════════════════════════════
 //  STATE
@@ -813,6 +1037,7 @@ console.log('[FNW 3D Audio]', APP_VERSION);
 let audioCtx, sourceNode, gainNode, normGainNode, pannerNode, panNode, analyserNode, audioBuffer;
 let widthSplitter, widthLL, widthRL, widthLR, widthRR, widthMerger;
 let distanceFilterNode; // lowpass — simulates air absorption at distance ('caixas' mode only)
+let distReverbNode, distReverbGain, distReverbPreDelay, distReverbDamp; // dynamic ambience/reverb proportional to distance
 let stereoWidth = 1; // 0 = mono, 1 = normal stereo, 2 = extra wide
 let isPlaying = false, is3D = false, currentPreset = 'clube';
 let seekInterval, animFrame;
@@ -916,7 +1141,93 @@ function calcRmsRatio(buf) {
   return rms > 0 ? compGain : 1;
 }
 
+let distAttenEnabled = true;
+function toggleDistAtten(enabled) {
+  distAttenEnabled = !!enabled;
+  const st = document.getElementById('distAttenStatus');
+  if (st) st.textContent = distAttenEnabled ? 'Ligada' : 'Desligada';
+  updateNormGain();
+  updateDistanceFilter();
+}
+
+let distWidthEnabled = true;
+let ambienceWetMax = 0.45;
+let revTimeSec = 0.4;
+let revPreDelayMs = 40;
+let revRolloffHz = 2000;
+let revGainMult = 3.5;
+let revFixedRoom = true;
+function toggleRevFixedRoom(enabled) {
+  revFixedRoom = !!enabled;
+  const st = document.getElementById('revFixedRoomStatus');
+  if (st) st.textContent = revFixedRoom ? 'Na sala' : 'Na fonte';
+  if (!distReverbGain || !audioCtx) return;
+  try { distReverbGain.disconnect(); } catch (e) {}
+  if (revFixedRoom && gainNode) {
+    distReverbGain.connect(gainNode);
+  } else if (widthSplitter) {
+    distReverbGain.connect(revFixedRoom ? gainNode : widthSplitter);
+  }
+}
+let distMinM = 1;
+let distMaxM = 20;
+function syncDistBounds() {
+  ['slDistancia', 'orbitDist'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.min = distMinM;
+    el.max = distMaxM;
+    if (parseFloat(el.value) < distMinM) el.value = distMinM;
+    if (parseFloat(el.value) > distMaxM) el.value = distMaxM;
+  });
+  pos.dist = Math.min(distMaxM, Math.max(distMinM, pos.dist));
+  applyPosition();
+}
+
+function rebuildReverbIR() {
+  if (!distReverbNode || !audioCtx) return;
+  const irLen = Math.max(1, Math.floor(audioCtx.sampleRate * revTimeSec));
+  const irBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const chData = irBuf.getChannelData(ch);
+    for (let i = 0; i < irLen; i++) {
+      chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.8);
+    }
+  }
+  distReverbNode.buffer = irBuf;
+}
+function toggleDistWidth(enabled) {
+  distWidthEnabled = !!enabled;
+  const st = document.getElementById('distWidthStatus');
+  if (st) st.textContent = distWidthEnabled ? 'Ligada' : 'Desligada';
+  updateStereoWidth();
+}
+
+let monoA = false, monoB = false;
+let monoSplitter, monoLL, monoRL, monoLR, monoRR, monoMerger, monoOutNode;
+let bassCompNode, bassCompDb = 3.0;
+function applyBassComp() {
+  if (!bassCompNode || !audioCtx) return;
+  const target = is3D ? bassCompDb : 0;
+  bassCompNode.gain.linearRampToValueAtTime(target, audioCtx.currentTime + 0.05);
+}
+function applyMonoState() {
+  if (!monoLL || !audioCtx) return;
+  const m = is3D ? monoB : monoA;
+  const a = m ? 0.5 : 1.0;
+  const b = m ? 0.5 : 0.0;
+  const t = audioCtx.currentTime + 0.03;
+  monoLL.gain.linearRampToValueAtTime(a, t);
+  monoRR.gain.linearRampToValueAtTime(a, t);
+  monoRL.gain.linearRampToValueAtTime(b, t);
+  monoLR.gain.linearRampToValueAtTime(b, t);
+}
+
 function updateNormGain() {
+  applyMasterVolume();
+  updateStereoWidth();
+  applyMonoState();
+  applyBassComp();
   if (!normGainNode) return;
   const dist = pos.dist;
   const refDist = 1;
@@ -927,13 +1238,14 @@ function updateNormGain() {
     // HRTF (PannerNode) has its own real distance rolloff — this compensates
     // so 3D mode doesn't sound quieter than stereo at a nominal distance.
     comp = Math.min(dist / refDist, 4);
+  } else if (!distAttenEnabled) {
+    // 'caixas' with distance attenuation OFF: keep volume flat for music/playlists
+    comp = 1.0;
   } else {
-    // 'caixas': no PannerNode in this path, so there's no real attenuation to
-    // compensate for. Using the same "compensation" formula here just made
-    // farther sound LOUDER with no counterpart — real distance attenuation
-    // instead (Web Audio's own 'inverse' distance law, rolloff=1).
+    // 'caixas' with distance attenuation ON (SFX mode): real inverse distance law
     comp = refDist / (refDist + (dist - refDist));
   }
+  if (is3D) comp *= (1 - ambienceWetMax) * 1.35;
   normGainNode.gain.linearRampToValueAtTime(comp, audioCtx.currentTime + 0.08);
 }
 
@@ -943,10 +1255,25 @@ function updateNormGain() {
 function updateDistanceFilter() {
   if (!distanceFilterNode || !audioCtx) return;
   let cutoff = 20000;
+  let reverbWet = 0;
   if (is3D && outputMode === 'caixas') {
     cutoff = Math.max(1500, 20000 - pos.dist * 900);
   }
-  distanceFilterNode.frequency.linearRampToValueAtTime(cutoff, audioCtx.currentTime + 0.08);
+  if (is3D) {
+    const span = Math.max(0.5, distMaxM - distMinM);
+    const distRatio = Math.pow(Math.min(1, Math.max(0, (pos.dist - distMinM) / span)), 0.65);
+    reverbWet = ambienceWetMax * (revGainMult + 0.6 * distRatio);
+  }
+  const now = audioCtx.currentTime;
+  distanceFilterNode.frequency.cancelScheduledValues(now);
+  distanceFilterNode.frequency.setValueAtTime(distanceFilterNode.frequency.value, now);
+  distanceFilterNode.frequency.linearRampToValueAtTime(cutoff, now + 0.08);
+  if (distReverbGain) {
+    distReverbGain.gain.cancelScheduledValues(now);
+    distReverbGain.gain.setValueAtTime(distReverbGain.gain.value, now);
+    distReverbGain.gain.linearRampToValueAtTime(reverbWet, now + 0.08);
+  }
+  if (distWidthEnabled) updateStereoWidth();
 }
 
 // ═══════════════════════════════════════════════
@@ -1051,7 +1378,7 @@ async function startLiveCapture() {
     return;
   }
   stream.getVideoTracks().forEach(t => t.stop()); // we only need the audio track
-  console.log('[FNW 3D Audio] captured audio settings:', audioTracks[0].getSettings());
+  console.log('[HUiME] captured audio settings:', audioTracks[0].getSettings());
 
   liveStream = stream;
   trackFileName = 'Áudio ao vivo (aba compartilhada)';
@@ -1122,6 +1449,22 @@ function buildGraph() {
   distanceFilterNode.frequency.value = 20000;
   distanceFilterNode.Q.value = 0.7;
 
+  // Dynamic distance ambience/reverb (parallel wet send: pre-delay -> convolver -> rolloff -> wet gain)
+  distReverbPreDelay = audioCtx.createDelay(0.2);
+  distReverbPreDelay.delayTime.value = revPreDelayMs / 1000;
+  distReverbNode = audioCtx.createConvolver();
+  rebuildReverbIR();
+  distReverbDamp = audioCtx.createBiquadFilter();
+  distReverbDamp.type = 'lowpass';
+  distReverbDamp.frequency.value = revRolloffHz;
+  distReverbDamp.Q.value = 0.7;
+  distReverbGain = audioCtx.createGain();
+  distReverbGain.gain.value = 0;
+  analyserNode.connect(distReverbPreDelay);
+  distReverbPreDelay.connect(distReverbNode);
+  distReverbNode.connect(distReverbDamp);
+  distReverbDamp.connect(distReverbGain);
+
   // Stereo width (M/S-equivalent, computed directly as a 2×2 matrix on L/R):
   //   L' = L·a + R·b,  R' = L·b + R·a,  where a=(1+width)/2, b=(1-width)/2
   // width=1 → a=1,b=0 (unchanged); width=0 → a=b=0.5 (mono); width=2 → wider.
@@ -1141,6 +1484,7 @@ function buildGraph() {
   widthLR.connect(widthMerger, 0, 1);
   widthRR.connect(widthMerger, 0, 1);
   distanceFilterNode.connect(widthSplitter);
+  distReverbGain.connect(revFixedRoom ? gainNode : widthSplitter);
 
   // Simple stereo pan for 'caixas' (speaker) mode — linear across the full
   // −180°..180° range so the L/R sweep keeps moving all the way to the back,
@@ -1190,16 +1534,40 @@ function routeForMode() {
   const useHRTF = is3D && outputMode === 'fone';
   if (useHRTF) {
     analyserNode.connect(pannerNode);
+    if (distReverbPreDelay) analyserNode.connect(distReverbPreDelay);
     pannerNode.connect(normGainNode);
   } else {
     analyserNode.connect(normGainNode);
+    if (distReverbPreDelay) analyserNode.connect(distReverbPreDelay);
   }
   // normGain → distance lowpass (air absorption, 'caixas' only) → stereo
   // width (shapes the source's own L/R correlation) → pan (speaker mode
   // only) → dry/wet phase-correction split, which crossfades in
   // updatePhaseCorrection().
   normGainNode.connect(distanceFilterNode);
-  gainNode.connect(audioCtx.destination);
+  monoSplitter = audioCtx.createChannelSplitter(2);
+  monoMerger   = audioCtx.createChannelMerger(2);
+  monoLL = audioCtx.createGain(); monoLL.gain.value = 1;
+  monoRL = audioCtx.createGain(); monoRL.gain.value = 0;
+  monoLR = audioCtx.createGain(); monoLR.gain.value = 0;
+  monoRR = audioCtx.createGain(); monoRR.gain.value = 1;
+  monoOutNode = audioCtx.createGain();
+  bassCompNode = audioCtx.createBiquadFilter();
+  bassCompNode.type = 'lowshelf';
+  bassCompNode.frequency.value = 110;
+  bassCompNode.gain.value = is3D ? bassCompDb : 0;
+  gainNode.connect(bassCompNode);
+  bassCompNode.connect(monoSplitter);
+  monoSplitter.connect(monoLL, 0);
+  monoSplitter.connect(monoLR, 0);
+  monoSplitter.connect(monoRL, 1);
+  monoSplitter.connect(monoRR, 1);
+  monoLL.connect(monoMerger, 0, 0);
+  monoRL.connect(monoMerger, 0, 0);
+  monoLR.connect(monoMerger, 0, 1);
+  monoRR.connect(monoMerger, 0, 1);
+  monoMerger.connect(monoOutNode);
+  monoOutNode.connect(audioCtx.destination);
   updateNormGain();
   updateDistanceFilter();
   updatePan();
@@ -1285,9 +1653,13 @@ document.getElementById('seekBar').addEventListener('input', function() {
   if (was) playFrom(newOff);
 });
 
-document.getElementById('volBar').addEventListener('input', function() {
-  if (gainNode) gainNode.gain.value = parseFloat(this.value);
-});
+function applyMasterVolume() {
+  if (!gainNode) return;
+  const raw = parseFloat(document.getElementById('volBar').value);
+  gainNode.gain.value = is3D ? raw : Math.min(raw, 1.0);
+}
+
+document.getElementById('volBar').addEventListener('input', applyMasterVolume);
 
 // ═══════════════════════════════════════════════
 //  A/B TOGGLE + NORMALISATION
@@ -1360,14 +1732,153 @@ function onWidthChange() {
 
 function updateStereoWidth() {
   if (!widthLL || !audioCtx) return;
-  const a = (1 + stereoWidth) / 2; // L→L' and R→R'
-  const b = (1 - stereoWidth) / 2; // R→L' and L→R'
+  let effectiveWidth = is3D ? stereoWidth : 1.0;
+  if (is3D && distWidthEnabled) {
+    const distFactor = Math.max(0.15, 1 - Math.max(0, (pos.dist - 1) / 19) * 0.85);
+    effectiveWidth = stereoWidth * distFactor;
+  }
+  const a = (1 + effectiveWidth) / 2; // L→L' and R→R'
+  const b = (1 - effectiveWidth) / 2; // R→L' and L→R'
   const t = audioCtx.currentTime + 0.05;
   widthLL.gain.linearRampToValueAtTime(a, t);
   widthRR.gain.linearRampToValueAtTime(a, t);
   widthRL.gain.linearRampToValueAtTime(b, t);
   widthLR.gain.linearRampToValueAtTime(b, t);
+  if (typeof drawCam3D === 'function') drawCam3D();
 }
+
+let cam3dZoom = 1.0, cam3dPanX = 0, cam3dPanY = 0, cam3dPulseAmt = 0.6;
+let _cam3dFreqBuf = null;
+function getAudioPulse() {
+  if (!analyserNode || cam3dPulseAmt <= 0) return 0;
+  if (!_cam3dFreqBuf) _cam3dFreqBuf = new Uint8Array(analyserNode.frequencyBinCount);
+  analyserNode.getByteFrequencyData(_cam3dFreqBuf);
+  let sum = 0;
+  const bins = Math.min(16, _cam3dFreqBuf.length);
+  for (let i = 0; i < bins; i++) sum += _cam3dFreqBuf[i];
+  return (sum / (bins * 255)) * cam3dPulseAmt;
+}
+function drawCam3D() {
+  const canvas = document.getElementById('cam3dCanvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Camera centered vertically on listener (0,0,0), with optional visual pan
+  function project(x, y, z) {
+    const fz = -z + 1.2;
+    if (fz <= 0.25) return null;
+    const scale = (Math.min(w, h) * 0.78 * cam3dZoom) / fz;
+    return { x: w / 2 + cam3dPanX * dpr + x * scale, y: h / 2 + cam3dPanY * dpr - y * scale, s: scale, z: fz };
+  }
+
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.14)';
+  ctx.lineWidth = 1 * dpr;
+  for (let i = -3; i <= 3; i++) {
+    const a1 = project(i * 0.7, -0.6, -2.1), a2 = project(i * 0.7, -0.6, 2.1);
+    if (a1 && a2) { ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke(); }
+    const b1 = project(-2.1, -0.6, i * 0.7), b2 = project(2.1, -0.6, i * 0.7);
+    if (b1 && b2) { ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); }
+  }
+
+  // Listener at origin (0, 0, 0) on the 0° elevation plane
+  const lis = project(0, 0, 0);
+  if (lis) {
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.arc(lis.x, lis.y, 5 * dpr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Sound object positioned around listener in 3D
+  const azRad = (pos.az * Math.PI) / 180;
+  const elRad = (pos.el * Math.PI) / 180;
+  const rDist = 0.4 + (pos.dist / Math.max(1, distMaxM)) * 1.8;
+  const ox = rDist * Math.sin(azRad) * Math.cos(elRad);
+  const oy = rDist * Math.sin(elRad);
+  const oz = -rDist * Math.cos(azRad) * Math.cos(elRad);
+
+  const obj = project(ox, oy, oz);
+  if (obj) {
+    if (lis) {
+      ctx.strokeStyle = 'rgba(255, 42, 133, 0.45)';
+      ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.beginPath(); ctx.moveTo(lis.x, lis.y); ctx.lineTo(obj.x, obj.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const pulse = getAudioPulse();
+    const r = Math.max(8 * dpr, obj.s * 0.16) * (1 + pulse * 1.4);
+    const grad = ctx.createRadialGradient(obj.x, obj.y, 1, obj.x, obj.y, r * 2.2);
+    grad.addColorStop(0, 'rgba(0, 229, 255, 0.95)');
+    grad.addColorStop(0.5, 'rgba(255, 42, 133, 0.45)');
+    grad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(obj.x, obj.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(obj.x, obj.y, r * 0.45, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = `${10 * dpr}px sans-serif`;
+  ctx.fillText(`Objeto 3D: ${Math.round(pos.az)}° · ${Math.round(pos.el)}° · ${pos.dist.toFixed(1)}m`, 10 * dpr, 16 * dpr);
+}
+
+(function initCam3DControls() {
+  const c = document.getElementById('cam3dCanvas');
+  if (!c) return;
+  let dragging = false, panning = false, keyDDown = false, lx = 0, ly = 0;
+  window.addEventListener('keydown', e => { if (e.key === 'd' || e.key === 'D') keyDDown = true; });
+  window.addEventListener('keyup', e => { if (e.key === 'd' || e.key === 'D') keyDDown = false; });
+  c.addEventListener('contextmenu', e => e.preventDefault());
+  c.addEventListener('pointerdown', e => {
+    panning = (e.button === 2 && !keyDDown) || e.altKey;
+    dragging = !panning;
+    lx = e.clientX; ly = e.clientY;
+    c.setPointerCapture(e.pointerId);
+    c.style.cursor = panning ? 'move' : 'grabbing';
+  });
+  c.addEventListener('pointermove', e => {
+    if (!dragging && !panning) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (panning) {
+      cam3dPanX += dx;
+      cam3dPanY += dy;
+      drawCam3D();
+      return;
+    }
+    pos.az = ((pos.az + dx * 0.6 + 180) % 360 + 360) % 360 - 180;
+    if (keyDDown) {
+      pos.dist = Math.min(distMaxM, Math.max(distMinM, pos.dist - dy * 0.08));
+    } else {
+      pos.el = Math.max(-60, Math.min(60, pos.el - dy * 0.4));
+    }
+    applyPosition();
+  });
+  const endDrag = () => { dragging = false; panning = false; c.style.cursor = 'grab'; };
+  c.addEventListener('pointerup', endDrag);
+  c.addEventListener('pointercancel', endDrag);
+  c.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.ctrlKey) {
+      cam3dZoom = Math.min(10, Math.max(0.5, cam3dZoom + (e.deltaY < 0 ? 0.3 : -0.3)));
+      drawCam3D();
+    } else {
+      pos.dist = Math.min(distMaxM, Math.max(distMinM, pos.dist + (e.deltaY > 0 ? 0.5 : -0.5)));
+      applyPosition();
+    }
+  }, { passive: false });
+  (function pulseLoop() {
+    if (cam3dPulseAmt > 0 && analyserNode) drawCam3D();
+    requestAnimationFrame(pulseLoop);
+  })();
+})();
 
 // ═══════════════════════════════════════════════
 //  STEREO PAN ('caixas' mode only)
@@ -1452,7 +1963,7 @@ function updatePhaseCorrection() {
 // Past 150°, boost the inverted (quiet) channel up to +6dB by 180° — the pan
 // compensation alone still leaves the origin side louder; this closes that
 // gap so the phase trick feels strong AND balanced right at "dead behind".
-const PHASE_BOOST_DB  = 6;
+const PHASE_BOOST_DB  = 0;
 const PHASE_BOOST_MAX = Math.pow(10, PHASE_BOOST_DB / 20); // ≈ 1.995x
 
 function phaseBoostFor(absAz) {
@@ -1632,6 +2143,9 @@ function collectSettings() {
     stereoWidth,
     currentPreset,
     is3D,
+    ambienceWetMax,
+    distAttenEnabled,
+    distWidthEnabled,
     pos: { az: pos.az, el: pos.el, dist: pos.dist },
     volume: parseFloat(document.getElementById('volBar').value),
     activeMoveTab: activeTab ? activeTab.dataset.tab : 'sliders',
@@ -1681,6 +2195,24 @@ function applySettings(data) {
     if (gainNode) gainNode.gain.value = data.volume;
   }
   if (data.outputMode) setOutputMode(data.outputMode);
+  if (typeof data.ambienceWetMax === 'number') {
+    ambienceWetMax = data.ambienceWetMax;
+    const pct = Math.round(ambienceWetMax * 100);
+    const el = document.getElementById('ambienceWet');
+    const val = document.getElementById('ambienceWetVal');
+    if (el) el.value = pct;
+    if (val) val.textContent = pct + '%';
+  }
+  if (typeof data.distAttenEnabled === 'boolean') {
+    const el = document.getElementById('distAttenToggle');
+    if (el) el.checked = data.distAttenEnabled;
+    toggleDistAtten(data.distAttenEnabled);
+  }
+  if (typeof data.distWidthEnabled === 'boolean') {
+    const el = document.getElementById('distWidthToggle');
+    if (el) el.checked = data.distWidthEnabled;
+    toggleDistWidth(data.distWidthEnabled);
+  }
 
   if (data.pos) { pos.az = data.pos.az; pos.el = data.pos.el; pos.dist = data.pos.dist; }
   if (data.currentPreset) {
@@ -1785,7 +2317,10 @@ function exportAutomation() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `fnw3daudio-automacao-${Date.now()}.json`;
+  const rawName = prompt('Nome do arquivo (.json):', `huime-automacao-${Date.now()}`);
+  if (rawName === null) return;
+  const cleanName = (rawName.trim() || `huime-automacao-${Date.now()}`).replace(/\.json$/i, '') + '.json';
+  a.download = cleanName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2021,7 +2556,10 @@ function exportSettings() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `fnw3daudio-settings-${Date.now()}.json`;
+  const rawName = prompt('Nome do arquivo (.json):', `huime-settings-${Date.now()}`);
+  if (rawName === null) return;
+  const cleanName = (rawName.trim() || `huime-settings-${Date.now()}`).replace(/\.json$/i, '') + '.json';
+  a.download = cleanName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2138,11 +2676,18 @@ function setPreset(btn, name) {
   try { dataLayer.push({ event: 'preset_change', preset: name }); } catch(e){}
 }
 
+const PRESET_AMBIENCE = { clube: 55, festival: 75, studio: 15, headphone: 25 };
 function resetToPreset(name) {
   const p = PRESETS[name];
   pos.az   = p.az;
   pos.el   = p.el;
   pos.dist = p.dist;
+  const amb = PRESET_AMBIENCE[name] ?? 55;
+  ambienceWetMax = amb / 100;
+  const ambEl = document.getElementById('ambienceWet');
+  const ambVal = document.getElementById('ambienceWetVal');
+  if (ambEl) ambEl.value = amb;
+  if (ambVal) ambVal.textContent = amb + '%';
   applyPosition();
 }
 
@@ -2389,9 +2934,10 @@ function initElevation() {
 }
 
 function elevPolarToXY(dist, el) {
-  const originX = 14, originY = elevH / 2;
-  const usableW = elevW - 28, usableH = elevH / 2 - 14;
-  const x = originX + Math.min(1, dist / RADAR_MAX_DIST) * usableW;
+  const originX = elevW / 2, originY = elevH / 2;
+  const usableW = elevW / 2 - 14, usableH = elevH / 2 - 14;
+  const sign = Math.abs(pos.az) > 90 ? -1 : 1;
+  const x = originX + sign * Math.min(1, dist / RADAR_MAX_DIST) * usableW;
   const y = originY - (el / 90) * usableH;
   return { x, y };
 }
@@ -2405,9 +2951,9 @@ function elevEventXY(e) {
 }
 
 function elevXYToState(x, y) {
-  const originX = 14, originY = elevH / 2;
-  const usableW = elevW - 28, usableH = elevH / 2 - 14;
-  const dist = Math.max(0.5, Math.min(RADAR_MAX_DIST, ((x - originX) / usableW) * RADAR_MAX_DIST));
+  const originX = elevW / 2, originY = elevH / 2;
+  const usableW = elevW / 2 - 14, usableH = elevH / 2 - 14;
+  const dist = Math.max(0.5, Math.min(RADAR_MAX_DIST, (Math.abs(x - originX) / usableW) * RADAR_MAX_DIST));
   const el = Math.max(-90, Math.min(90, -((y - originY) / usableH) * 90));
   return { dist, el };
 }
@@ -2432,16 +2978,18 @@ function elevPointerUp() { elevDragging = false; }
 function drawElevation() {
   if (!elevCtx) return;
   const ctx = elevCtx;
-  const originX = 14, originY = elevH / 2;
+  const originX = elevW / 2, originY = elevH / 2;
   ctx.clearRect(0, 0, elevW, elevH);
 
   ctx.strokeStyle = 'rgba(120,100,255,.15)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(originX, originY); ctx.lineTo(elevW - 8, originY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, originY); ctx.lineTo(elevW - 8, originY); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(originX, 12); ctx.lineTo(originX, elevH - 12); ctx.stroke();
 
-  ctx.fillStyle = 'rgba(107,114,153,.7)'; ctx.font = '9px Plus Jakarta Sans'; ctx.textAlign = 'left';
-  ctx.fillText('+90°', 2, 15);
-  ctx.fillText('−90°', 2, elevH - 6);
+  ctx.fillStyle = 'rgba(107,114,153,.7)'; ctx.font = '9px Plus Jakarta Sans'; ctx.textAlign = 'center';
+  ctx.fillText('+90°', originX, 11);
+  ctx.fillText('−90°', originX, elevH - 4);
+  ctx.textAlign = 'left'; ctx.fillText('ATRÁS', 6, originY - 4);
+  ctx.textAlign = 'right'; ctx.fillText('FRENTE', elevW - 6, originY - 4);
   ctx.fillText('0°', 2, originY + 3);
 
   ctx.fillStyle = 'rgba(232,234,245,.5)';
@@ -2790,19 +3338,15 @@ function startOrbit() {
       orbitAngle += speed * dt * 80; // degrees/sec
       let az = orbitAngle % 360;
       if (az > 180) az -= 360;      // normalize to -180..180, same convention as sliders/joystick
-      pos.az = az;
-
-      // Elevation/distance now actually orbit too, instead of sitting static
-      // at the slider value: elevation swings ±slider around 0 in sync with
-      // azimuth, distance breathes between 1m and the slider value 90° out
-      // of phase (cosine vs. sine) — traces an elliptical/corkscrew path
-      // rather than a flat ring.
       const elevAmp = parseFloat(document.getElementById('orbitElev').value);
       const distMax = parseFloat(document.getElementById('orbitDist').value);
       const distMin = 1;
       const rad = orbitAngle * Math.PI / 180;
-      pos.el   = elevAmp * Math.sin(rad);
-      pos.dist = distMin + (distMax - distMin) * (0.5 + 0.5 * Math.cos(rad));
+      if (document.getElementById('orbitModAz')?.checked !== false) pos.az = az;
+      if (document.getElementById('orbitModEl')?.checked !== false) pos.el = elevAmp * Math.sin(rad);
+      if (document.getElementById('orbitModDist')?.checked) {
+        pos.dist = distMin + (distMax - distMin) * (0.5 + 0.5 * Math.cos(rad));
+      }
 
       applyPosition();
     }
@@ -2894,7 +3438,7 @@ function openWhatsapp() {
   const msg = encodeURIComponent(
     `Olá, time FNW! 👋\n\nAcabei de testar o conversor binaural e minha track marcou *${score}* no score.\n\n`+
     `🎧 *Nome artístico:* ${nome||'—'}\n🎵 *Estilo:* ${estilo||'—'}\n📧 *E-mail:* ${email||'—'}\n\n`+
-    `Quero saber mais sobre distribuição no FNW 3D Audio!`
+    `Quero saber mais sobre distribuição no HUiME!`
   );
   window.open('https://wa.me/5511999999999?text='+msg,'_blank');
 }
@@ -2914,6 +3458,23 @@ window.addEventListener('resize', () => {
   if (elevCtx) initElevation();
   if (canvas3DCtx) init3D();
 });
+const USER_PROFILES = {
+  init: {
+    outputMode: 'caixas', stereoWidth: 1.36, currentPreset: 'festival', is3D: true,
+    ambienceWetMax: 0.2, distAttenEnabled: true, distWidthEnabled: true,
+    pos: { az: 49, el: 3, dist: 4.8 }, volume: 3.39, activeMoveTab: 'sliders',
+    orbit: { active: false, speed: 1, elev: 0, dist: 5 }
+  },
+  clube: { outputMode: 'caixas', stereoWidth: 1.0, currentPreset: 'clube', is3D: true, ambienceWetMax: 0.55, distAttenEnabled: true, distWidthEnabled: true, pos: { az: 0, el: 0, dist: 3 }, volume: 1.0, activeMoveTab: 'sliders' },
+  festival: { outputMode: 'caixas', stereoWidth: 1.2, currentPreset: 'festival', is3D: true, ambienceWetMax: 0.75, distAttenEnabled: true, distWidthEnabled: true, pos: { az: 0, el: 0, dist: 6 }, volume: 1.2, activeMoveTab: 'sliders' },
+  studio: { outputMode: 'caixas', stereoWidth: 1.0, currentPreset: 'studio', is3D: true, ambienceWetMax: 0.15, distAttenEnabled: false, distWidthEnabled: false, pos: { az: 0, el: 0, dist: 2 }, volume: 1.0, activeMoveTab: 'sliders' },
+  headphone: { outputMode: 'fone', stereoWidth: 1.0, currentPreset: 'headphone', is3D: true, ambienceWetMax: 0.25, distAttenEnabled: false, distWidthEnabled: false, pos: { az: 0, el: 0, dist: 1.5 }, volume: 1.0, activeMoveTab: 'sliders' }
+};
+function applyUserProfile(key) {
+  const prof = USER_PROFILES[key];
+  if (prof && typeof applySettings === 'function') applySettings(prof);
+}
+window.addEventListener('DOMContentLoaded', () => { setTimeout(() => applyUserProfile('init'), 50); });
 </script>
 </body>
 </html>
