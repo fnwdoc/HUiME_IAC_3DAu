@@ -409,7 +409,7 @@
 
   <!-- ══ SCREEN 1 — UPLOAD ══ -->
   <div id="s-upload" class="screen active">
-    <p class="headline"><span>Immersion and Sound Experiences</span> for Connected Humans. .</p>
+    <p class="headline"><span>Immersion and Sound Experiences</span> for Connected Humans. Any space.</p>
     <p class="sub" style="margin-bottom:20px;font-weight:600;color:var(--text);">How it works:</p>
     <div class="how-it-works">
       <div class="how-step">
@@ -494,10 +494,12 @@
           box.classList.remove('active');
         }
       });
+      const HUIME_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwVZSUPNTc74o8k7kts2OpdvLeMYZSk8UHPe03ZjFot-iitejdBzFinsqm8Q5R1IZyJ/exec';
       document.getElementById('spaceLeadForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const lead = {
           space: window.huimeSpaceLevel || 'user',
+          connection: window.huimeConnectionTarget || '',
           name: document.getElementById('leadName').value.trim(),
           contact: document.getElementById('leadContact').value.trim(),
           ts: new Date().toISOString()
@@ -505,6 +507,12 @@
         const leads = JSON.parse(localStorage.getItem('huime_leads') || '[]');
         leads.push(lead);
         localStorage.setItem('huime_leads', JSON.stringify(leads));
+        fetch(HUIME_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(lead)
+        }).catch(() => {});
         document.getElementById('spaceLeadBox').innerHTML =
           '<div class="space-lead-title">Welcome to HUiME, ' + lead.name + '!</div>' +
           '<div class="space-lead-desc" style="margin-bottom:0">Your spot is registered. Drop your track below or choose your sound above to start.</div>';
@@ -667,6 +675,14 @@
             <span class="slider-lbl">Distância</span>
             <input type="range" id="slDistancia" min="0.5" max="20" step="0.1" value="3" oninput="onSlider()"/>
             <span class="slider-val" id="valDistancia">3.0m</span>
+          </div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-row">
+            <span class="slider-lbl">Spaceness</span>
+            <input type="range" id="slSpaceness" min="0" max="500" step="1" value="0" oninput="onSpacenessChange()"/>
+            <span class="slider-val" id="valSpaceness">0%</span>
+            <label style="display:flex;align-items:center;gap:4px;font-size:.7rem;color:var(--muted);cursor:pointer;margin-left:6px"><input type="checkbox" id="chkSpacenessSolo" onchange="onSpacenessSoloChange()"/>Solo</label>
           </div>
         </div>
       </div>
@@ -919,9 +935,11 @@
   <div style="display:flex;gap:10px;margin-bottom:6px;">
     <div id="radarWrap" style="flex:1;text-align:center;min-width:0;">
       <canvas id="radarCanvas" tabindex="0" style="width:100%;aspect-ratio:1;border-radius:12px;background:var(--elevated);border:1px solid var(--border);cursor:crosshair;touch-action:none;outline:none;"></canvas>
-      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;">
+      <p style="font-size:.6rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
         <span>Radar (topo) — az + dist</span>
         <button onclick="const r=document.getElementById('radarWrap'),e=document.getElementById('elevWrap');const solo=e.style.display!=='none';e.style.display=solo?'none':'';this.textContent=solo?'⛶ Reduzir':'⛶';if(typeof applyPosition==='function')applyPosition();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:1px 5px;font-size:.6rem;cursor:pointer;">⛶</button>
+        <label style="display:flex;align-items:center;gap:3px;cursor:pointer;"><input type="checkbox" id="chkRadarInvFB" onchange="drawRadar()"/>Inv F/T</label>
+        <label style="display:flex;align-items:center;gap:3px;cursor:pointer;"><input type="checkbox" id="chkRadarInvLR" onchange="drawRadar()"/>Inv E/D</label>
       </p>
     </div>
     <div id="elevWrap" style="flex:1;text-align:center;min-width:0;">
@@ -1027,14 +1045,14 @@
 //  VERSION — bump on every change so we can confirm
 //  which build is loaded in the browser.
 // ═══════════════════════════════════════════════
-const APP_VERSION = 'v1.32.2';
+const APP_VERSION = 'v1.32.3';
 document.getElementById('appVersion').textContent = APP_VERSION;
 console.log('[HUiME]', APP_VERSION);
 
 // ═══════════════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════════════
-let audioCtx, sourceNode, gainNode, normGainNode, pannerNode, panNode, analyserNode, audioBuffer;
+let audioCtx, sourceNode, gainNode, normGainNode, pannerNode, mainPannerGainNode, mirrorPannerNode, spacenessGainNode, panNode, analyserNode, audioBuffer;
 let widthSplitter, widthLL, widthRL, widthLR, widthRR, widthMerger;
 let distanceFilterNode; // lowpass — simulates air absorption at distance ('caixas' mode only)
 let distReverbNode, distReverbGain, distReverbPreDelay, distReverbDamp; // dynamic ambience/reverb proportional to distance
@@ -1441,6 +1459,19 @@ function buildGraph() {
   pannerNode.maxDistance   = 100;
   pannerNode.rolloffFactor = 1.5;
 
+  mirrorPannerNode     = audioCtx.createPanner();
+  mirrorPannerNode.panningModel  = 'HRTF';
+  mirrorPannerNode.distanceModel = 'inverse';
+  mirrorPannerNode.refDistance   = 1;
+  mirrorPannerNode.maxDistance   = 100;
+  mirrorPannerNode.rolloffFactor = 1.5;
+
+  mainPannerGainNode = audioCtx.createGain();
+  mainPannerGainNode.gain.value = document.getElementById('chkSpacenessSolo')?.checked ? 0 : 1;
+
+  spacenessGainNode = audioCtx.createGain();
+  spacenessGainNode.gain.value = -(parseFloat(document.getElementById('slSpaceness')?.value || 0)) / 100;
+
   // Distance lowpass — simulates air absorption ('caixas' mode only): farther
   // sources lose high frequencies, on top of the real distance gain rolloff
   // in updateNormGain(). Transparent (20kHz, effectively no-op) otherwise.
@@ -1535,10 +1566,18 @@ function routeForMode() {
   if (useHRTF) {
     analyserNode.connect(pannerNode);
     if (distReverbPreDelay) analyserNode.connect(distReverbPreDelay);
-    pannerNode.connect(normGainNode);
+    pannerNode.connect(mainPannerGainNode);
+    mainPannerGainNode.connect(normGainNode);
+    analyserNode.connect(mirrorPannerNode);
+    mirrorPannerNode.connect(spacenessGainNode);
+    spacenessGainNode.connect(normGainNode);
   } else {
-    analyserNode.connect(normGainNode);
+    analyserNode.connect(mainPannerGainNode);
+    mainPannerGainNode.connect(normGainNode);
     if (distReverbPreDelay) analyserNode.connect(distReverbPreDelay);
+    analyserNode.connect(mirrorPannerNode);
+    mirrorPannerNode.connect(spacenessGainNode);
+    spacenessGainNode.connect(normGainNode);
   }
   // normGain → distance lowpass (air absorption, 'caixas' only) → stereo
   // width (shapes the source's own L/R correlation) → pan (speaker mode
@@ -1701,6 +1740,7 @@ function applyPosition() {
   const y = pos.dist * Math.sin(elRad);
   const z = -pos.dist * Math.cos(azRad) * Math.cos(elRad);
   pannerNode.setPosition(x, y, z);
+  if (mirrorPannerNode) mirrorPannerNode.setPosition(-x, y, -z);
   updateNormGain();
   updateDistanceFilter();
   updatePan();
@@ -2705,6 +2745,15 @@ function setMoveTab(name, btn) {
 // ═══════════════════════════════════════════════
 //  SLIDERS PANEL
 // ═══════════════════════════════════════════════
+function onSpacenessChange() {
+  const v = parseFloat(document.getElementById('slSpaceness').value || 0);
+  document.getElementById('valSpaceness').textContent = Math.round(v) + '%';
+  if (spacenessGainNode) spacenessGainNode.gain.value = -(v / 100);
+}
+function onSpacenessSoloChange() {
+  const solo = document.getElementById('chkSpacenessSolo')?.checked;
+  if (mainPannerGainNode) mainPannerGainNode.gain.value = solo ? 0 : 1;
+}
 function onSlider() {
   pos.az   = parseFloat(document.getElementById('slAzimute').value);
   pos.el   = parseFloat(document.getElementById('slElevacao').value);
@@ -2761,7 +2810,9 @@ function initRadar() {
 // Inverse of radarPolarToXY — converts a click/drag point back to azimuth+distance.
 function radarXYToPolar(x, y) {
   const cx = radarW / 2, cy = radarH / 2, maxR = radarW / 2 - 16;
-  const dx = x - cx, dy = y - cy;
+  const invX = document.getElementById('chkRadarInvLR')?.checked ? -1 : 1;
+  const invY = document.getElementById('chkRadarInvFB')?.checked ? -1 : 1;
+  const dx = (x - cx) * invX, dy = (y - cy) * invY;
   const r = Math.sqrt(dx * dx + dy * dy);
   const az = normalizeAz(Math.atan2(dx, -dy) * 180 / Math.PI);
   const dist = Math.max(0.5, Math.min(RADAR_MAX_DIST, (r / maxR) * RADAR_MAX_DIST));
@@ -2808,7 +2859,9 @@ function radarPolarToXY(az, dist) {
   const maxR = radarW / 2 - 16;
   const r = Math.min(1, dist / RADAR_MAX_DIST) * maxR;
   const rad = az * Math.PI / 180; // 0°=front(top), + az sweeps clockwise (right)
-  return { x: radarW / 2 + r * Math.sin(rad), y: radarH / 2 - r * Math.cos(rad) };
+  const invX = document.getElementById('chkRadarInvLR')?.checked ? -1 : 1;
+  const invY = document.getElementById('chkRadarInvFB')?.checked ? -1 : 1;
+  return { x: radarW / 2 + invX * r * Math.sin(rad), y: radarH / 2 - invY * r * Math.cos(rad) };
 }
 
 function drawRadar() {
@@ -2823,8 +2876,9 @@ function drawRadar() {
   ctx.beginPath(); ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy); ctx.stroke();
   ctx.fillStyle = 'rgba(107,114,153,.7)'; ctx.font = '9px Plus Jakarta Sans'; ctx.textAlign = 'center';
-  ctx.fillText('FRENTE', cx, cy - maxR - 4);
-  ctx.fillText('ATRÁS', cx, cy + maxR + 11);
+  const invFB = document.getElementById('chkRadarInvFB')?.checked;
+  ctx.fillText(invFB ? 'ATRÁS' : 'FRENTE', cx, cy - maxR - 4);
+  ctx.fillText(invFB ? 'FRENTE' : 'ATRÁS', cx, cy + maxR + 11);
 
   // listener at center
   ctx.fillStyle = 'rgba(232,234,245,.5)';
@@ -3478,3 +3532,4 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(() => applyUserPr
 </script>
 </body>
 </html>
+
